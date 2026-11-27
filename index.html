@@ -1,0 +1,5069 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Je vote ! · 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Chic French off-white + Marianne palette */
+  --bg:#F6F5F0;
+  --surface:#FFFFFF;
+  --surface-subtle:#FAF9F5;
+  --ink:#161822;
+  --muted:#5A5F70;
+  --line:#E5E2D9;
+  --line-strong:#CFCBBF;
+  --bleu:#000091;
+  --bleu-hover:#1212CC;
+  --bleu-soft:#EEEEFB;
+  --rouge:#E1000F;
+  --rouge-soft:#FDECEC;
+  --ok:#18753C;
+  --ok-soft:#E9F6EE;
+  --gold:#9A5B00;
+  --gold-soft:#FDF4E3;
+  --radius-sm:10px;
+  --radius-md:15px;
+  --radius-lg:22px;
+  --shadow-sm:0 1px 2px rgba(22,24,34,.04),0 3px 10px rgba(22,24,34,.035);
+  --shadow-md:0 8px 28px rgba(22,24,34,.07),0 2px 6px rgba(22,24,34,.04);
+  --shadow-hover:0 12px 30px rgba(0,0,145,.08),0 2px 6px rgba(22,24,34,.04);
+  --font-serif:"Newsreader",Georgia,"Iowan Old Style",serif;
+  --font-sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-font-smoothing:antialiased}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:15.5px;
+  line-height:1.55;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow-x:hidden;
+}
+
+/* Confetti canvas overlay */
+#fx-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:100;
+}
+
+/* Floating XP toast stack */
+.toast-stack{
+  position:fixed;
+  right:20px;
+  bottom:22px;
+  z-index:90;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+}
+.toast{
+  background:var(--ink);
+  color:#fff;
+  padding:10px 16px;
+  border-radius:999px;
+  font-size:.85rem;
+  font-weight:700;
+  box-shadow:var(--shadow-md);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  animation:toastIn .35s var(--ease-out) both, toastOut .35s ease 2.1s forwards;
+}
+.toast.ok{background:var(--bleu)}
+.toast.lvl{background:linear-gradient(135deg,var(--bleu),var(--rouge))}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.96)}}
+
+/* Tricolor hairline */
+.tricolor{
+  position:sticky;
+  top:0;
+  z-index:50;
+  height:3.5px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  background:#fff;
+}
+.tricolor span:nth-child(1){background:var(--bleu)}
+.tricolor span:nth-child(2){background:#FFFFFF}
+.tricolor span:nth-child(3){background:var(--rouge)}
+
+/* Sticky header with scroll elevation */
+.header-wrap{
+  background:rgba(246,245,240,.86);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:3.5px;
+  z-index:40;
+  padding-top:env(safe-area-inset-top,0px);
+  transition:box-shadow .25s ease,background .25s ease;
+}
+.header-wrap.scrolled{
+  background:rgba(255,255,255,.92);
+  box-shadow:0 4px 18px rgba(22,24,34,.06);
+}
+.header{
+  max-width:880px;
+  margin:0 auto;
+  padding:12px 20px;
+  display:grid;
+  grid-template-columns:1fr minmax(0,auto) 1fr;
+  align-items:center;
+  gap:14px;
+}
+.brand{
+  grid-column:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  min-width:0;
+}
+.brand-mark{
+  position:relative;
+  border:0;
+  padding:0;
+  cursor:pointer;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:var(--bleu);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  box-shadow:0 3px 10px rgba(0,0,145,.2);
+  transition:transform .3s var(--ease-out),box-shadow .25s ease;
+}
+.brand-mark:hover{transform:translateY(-1px) scale(1.05);box-shadow:0 6px 16px rgba(0,0,145,.28)}
+.brand-mark:active{transform:scale(.95)}
+.brand-mark .logo-box{
+  position:relative;
+  z-index:2;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.brand-mark .box-lid{
+  transform-origin:5px 12px;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.brand-mark .logo-ballot{
+  transition:transform .28s ease,opacity .2s ease;
+}
+.brand-mark .logo-hen{
+  position:absolute;
+  left:50%;
+  top:50%;
+  z-index:3;
+  pointer-events:none;
+  opacity:0;
+  transform:translate(-50%,-22%) scale(.2);
+  transition:transform .48s cubic-bezier(.34,1.56,.64,1),opacity .2s ease;
+  filter:drop-shadow(0 3px 6px rgba(22,24,34,.18));
+}
+.brand-mark.open .logo-box{transform:translateY(4px)}
+.brand-mark.open .box-lid{transform:rotate(-28deg)}
+.brand-mark.open .logo-ballot{opacity:0;transform:translateY(-5px)}
+.brand-mark.open .logo-hen{
+  opacity:1;
+  transform:translate(-50%,-86%) scale(1.12) rotate(-5deg);
+}
+.brand-text{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.brand-title{
+  font-family:var(--font-serif);
+  font-size:1.3rem;
+  font-weight:600;
+  line-height:1.1;
+  letter-spacing:-.015em;
+  color:var(--ink);
+}
+.brand-sub{
+  max-width:100%;
+  font-size:.77rem;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Segmented language switcher */
+.lang-switch{
+  grid-column:3;
+  justify-self:end;
+  display:inline-flex;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:3px;
+  gap:2px;
+  flex-shrink:0;
+}
+.lang-switch button{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font:700 .78rem/1 var(--font-sans);
+  padding:6px 12px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .18s,color .18s,transform .15s;
+}
+.lang-switch button.active{
+  background:var(--ink);
+  color:#fff;
+}
+
+/* Main container */
+main{
+  max-width:880px;
+  margin:0 auto;
+  padding:22px 20px 72px;
+}
+
+/* Hero Card */
+.hero{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:24px 26px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:20px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:20px 28px;
+  align-items:center;
+  animation:fadeUp .45s var(--ease-out) both;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+.hero-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:.77rem;
+  font-weight:700;
+  color:var(--bleu);
+  background:var(--bleu-soft);
+  padding:5px 12px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--rouge);
+  animation:pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.45);opacity:.45}
+}
+.hero h1{
+  font-family:var(--font-serif);
+  font-size:clamp(1.6rem,3.6vw,2.1rem);
+  font-weight:500;
+  line-height:1.15;
+  letter-spacing:-.02em;
+  margin:0 0 8px;
+  color:var(--ink);
+}
+.hero-desc{
+  margin:0;
+  color:var(--muted);
+  font-size:.94rem;
+  max-width:48ch;
+}
+
+/* Dynamic Progress Ring Card */
+.status-box{
+  position:relative;
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:16px 18px;
+  min-width:252px;
+  display:flex;
+  align-items:center;
+  gap:15px;
+  transition:transform .28s var(--ease-out),box-shadow .28s ease,border-color .25s ease;
+}
+.status-box:hover{
+  transform:translateY(-2px);
+  border-color:var(--line-strong);
+  box-shadow:var(--shadow-sm);
+}
+.status-box.pop{animation:pop .5s var(--ease-out)}
+@keyframes pop{
+  35%{transform:scale(1.045)}
+  100%{transform:scale(1)}
+}
+.duck-badge{
+  position:absolute;
+  top:-13px;
+  right:14px;
+  font-size:1.35rem;
+  line-height:1;
+  transition:transform .25s var(--ease-out);
+  cursor:pointer;
+  user-select:none;
+}
+.duck-badge:hover{transform:scale(1.22) rotate(-10deg)}
+.ring-wrap{
+  position:relative;
+  width:60px;
+  height:60px;
+  flex-shrink:0;
+}
+.ring-wrap svg{width:60px;height:60px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:5.5}
+.ring-fg{
+  fill:none;
+  stroke:var(--bleu);
+  stroke-width:5.5;
+  stroke-linecap:round;
+  transition:stroke-dashoffset .65s var(--ease-out);
+}
+.ring-val{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:.8rem;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.status-meta{min-width:0;flex:1}
+.status-lvl{
+  font-size:.73rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--bleu);
+}
+.status-name{
+  font-weight:700;
+  font-size:.99rem;
+  color:var(--ink);
+  margin:2px 0;
+}
+.status-next{
+  font-size:.79rem;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Live Ticking Dates Strip (clickable → calendar reminder) */
+.dates-strip{
+  grid-column:1 / -1;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+.date-pill{
+  appearance:none;
+  -webkit-appearance:none;
+  font:inherit;
+  color:inherit;
+  text-align:left;
+  width:100%;
+  cursor:pointer;
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+  transition:transform .2s var(--ease-out),border-color .2s,box-shadow .2s;
+}
+.date-pill:hover{
+  transform:translateY(-2px);
+  border-color:var(--bleu);
+  box-shadow:var(--shadow-hover);
+}
+.date-pill:active{transform:translateY(0) scale(.985)}
+.date-pill-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+}
+.date-pill-label{
+  font-size:.74rem;
+  color:var(--muted);
+  font-weight:600;
+}
+.date-pill-bell{
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  color:var(--bleu);
+  transition:background .2s,color .2s,border-color .2s,transform .25s var(--ease-out);
+}
+.date-pill-bell svg{width:14px;height:14px}
+.date-pill:hover .date-pill-bell{
+  background:var(--bleu);
+  border-color:var(--bleu);
+  color:#fff;
+  transform:rotate(-12deg);
+}
+.date-pill.added .date-pill-bell{
+  background:var(--ok);
+  border-color:var(--ok);
+  color:#fff;
+}
+.date-pill-val{
+  font-weight:700;
+  font-size:.95rem;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.date-pill.urgent:hover{
+  border-color:var(--rouge);
+  box-shadow:0 12px 30px rgba(225,0,15,.1);
+}
+.date-pill.urgent .date-pill-bell{color:var(--rouge)}
+.date-pill.urgent:hover .date-pill-bell{
+  background:var(--rouge);
+  border-color:var(--rouge);
+  color:#fff;
+}
+.date-pill.urgent.added .date-pill-bell{
+  background:var(--ok);
+  border-color:var(--ok);
+  color:#fff;
+}
+.dates-hint{
+  grid-column:1 / -1;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.8rem;
+  color:var(--muted);
+}
+.link-btn{
+  border:0;
+  background:none;
+  padding:0;
+  font:700 .8rem/1.2 var(--font-sans);
+  color:var(--bleu);
+  cursor:pointer;
+}
+.link-btn:hover{text-decoration:underline}
+
+/* Calendar reminder modal */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  background:rgba(22,24,34,.42);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:grid;
+  place-items:center;
+  padding:20px;
+  animation:fadeIn .2s ease both;
+}
+.modal-backdrop.closing{animation:fadeOut .18s ease forwards}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+.modal{
+  position:relative;
+  width:100%;
+  max-width:440px;
+  max-height:calc(100vh - 40px);
+  overflow:auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:0 24px 60px rgba(22,24,34,.22);
+  padding:22px 22px 18px;
+  animation:modalIn .32s var(--ease-out) both;
+}
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.modal-close{
+  position:absolute;
+  top:14px;
+  right:14px;
+  width:32px;
+  height:32px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface-subtle);
+  color:var(--muted);
+  font-size:1.15rem;
+  line-height:1;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.modal-close:hover{color:var(--ink);border-color:var(--line-strong)}
+.modal-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.74rem;
+  font-weight:700;
+  color:var(--bleu);
+  background:var(--bleu-soft);
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+.modal.urgent .modal-kicker{color:var(--rouge);background:var(--rouge-soft)}
+.modal h3{
+  font-family:var(--font-serif);
+  font-size:1.42rem;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:-.015em;
+  margin:0 0 4px;
+  padding-right:36px;
+}
+.modal-when{color:var(--muted);font-size:.88rem;margin:0 0 16px}
+.cd-tiles{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:12px;
+}
+.cd-tile{
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 4px;
+  text-align:center;
+}
+.cd-num{
+  display:block;
+  font-family:var(--font-serif);
+  font-size:1.65rem;
+  font-weight:600;
+  line-height:1.1;
+  color:var(--bleu);
+  font-variant-numeric:tabular-nums;
+}
+.modal.urgent .cd-num{color:var(--rouge)}
+.cd-unit{
+  display:block;
+  margin-top:2px;
+  font-size:.68rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+}
+.modal-remind{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:.83rem;
+  color:var(--ink);
+  background:var(--gold-soft);
+  border-radius:10px;
+  padding:9px 12px;
+  margin-bottom:14px;
+}
+.modal-warn{
+  font-size:.8rem;
+  color:var(--muted);
+  margin:-6px 0 14px;
+}
+.cal-options{display:flex;flex-direction:column;gap:8px}
+.cal-opt{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:11px 14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--ink);
+  text-decoration:none;
+  text-align:left;
+  font:600 .9rem/1.3 var(--font-sans);
+  cursor:pointer;
+  transition:border-color .16s,background .16s,transform .16s var(--ease-out);
+}
+.cal-opt:hover{
+  border-color:var(--bleu);
+  background:var(--bleu-soft);
+  transform:translateX(3px);
+}
+.cal-ico{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  font-size:.95rem;
+  font-weight:800;
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+}
+.cal-opt small{display:block;font-weight:500;font-size:.76rem;color:var(--muted)}
+.cal-arrow{margin-left:auto;color:var(--muted);font-weight:700}
+.modal-foot{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px dashed var(--line-strong);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.8rem;
+  color:var(--muted);
+}
+.date-badge{
+  font-size:.74rem;
+  font-weight:700;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--bleu-soft);
+  color:var(--bleu);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.date-pill.urgent{
+  background:var(--rouge-soft);
+  border-color:rgba(225,0,15,.2);
+}
+.date-pill.urgent .date-badge{
+  background:var(--rouge);
+  color:#fff;
+  letter-spacing:.01em;
+}
+
+/* Sliding Pill Navigation Tabs */
+.tabs{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:5px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow-sm);
+}
+.tab-slider{
+  position:absolute;
+  top:5px;
+  bottom:5px;
+  left:5px;
+  width:calc((100% - 22px) / 3);
+  background:var(--bleu);
+  border-radius:11px;
+  box-shadow:0 3px 12px rgba(0,0,145,.24);
+  transition:transform .34s var(--ease-out);
+  pointer-events:none;
+  z-index:0;
+}
+.tabs button{
+  position:relative;
+  z-index:1;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font:600 .9rem/1.2 var(--font-sans);
+  padding:11px 10px;
+  border-radius:11px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  transition:color .22s ease;
+}
+.tabs button:hover:not(.on){color:var(--ink)}
+.tabs button.on{color:#fff}
+.tab-emoji{font-size:1rem;line-height:1}
+.tab-count{
+  font-size:.73rem;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(22,24,34,.07);
+  font-variant-numeric:tabular-nums;
+  transition:background .22s,color .22s;
+}
+.tabs button.on .tab-count{background:rgba(255,255,255,.22);color:#fff}
+
+/* Tab panel entrance */
+.panel-anim{animation:panelIn .32s var(--ease-out) both}
+@keyframes panelIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:none}
+}
+
+/* Cards */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:22px 24px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:16px;
+  transition:box-shadow .25s ease;
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.card h2{
+  font-family:var(--font-serif);
+  font-size:1.35rem;
+  font-weight:600;
+  margin:0;
+  color:var(--ink);
+  letter-spacing:-.015em;
+}
+.card-sub{
+  color:var(--muted);
+  font-size:.89rem;
+  margin:3px 0 0;
+}
+.mute{color:var(--muted);font-size:.88rem}
+
+/* Guided Registration Flow (styled after French public-service radio-card pattern) */
+.flow-box{
+  background:var(--bleu-soft);
+  border:1px solid rgba(0,0,145,.14);
+  border-radius:var(--radius-lg);
+  padding:22px 24px;
+  margin-bottom:16px;
+}
+.flow-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+}
+.flow-head svg{width:22px;height:22px;color:var(--bleu);flex-shrink:0}
+.flow-head h2{
+  font-family:var(--font-serif);
+  font-size:1.38rem;
+  font-weight:600;
+  color:var(--bleu);
+  margin:0;
+  letter-spacing:-.015em;
+}
+.flow-lead{
+  font-weight:700;
+  font-size:.94rem;
+  color:var(--ink);
+  margin:6px 0 12px;
+}
+.choice-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.choice-card{
+  appearance:none;
+  -webkit-appearance:none;
+  text-align:left;
+  font:inherit;
+  color:var(--ink);
+  background:var(--surface);
+  border:1.5px solid rgba(0,0,145,.24);
+  border-radius:14px;
+  padding:15px 16px;
+  cursor:pointer;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  transition:border-color .16s,box-shadow .16s,transform .15s var(--ease-out);
+}
+.choice-card:hover{
+  border-color:var(--bleu);
+  transform:translateY(-1px);
+}
+.choice-card.on{
+  border-color:var(--bleu);
+  box-shadow:0 0 0 3px rgba(0,0,145,.14);
+}
+.choice-dot{
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:1.8px solid var(--bleu);
+  background:#fff;
+  flex-shrink:0;
+  margin-top:2px;
+  display:grid;
+  place-items:center;
+  transition:background .15s;
+}
+.choice-card.on .choice-dot::after{
+  content:"";
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--bleu);
+}
+.choice-body{min-width:0;flex:1}
+.choice-title-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.choice-title{
+  font-weight:700;
+  font-size:.96rem;
+  color:var(--bleu);
+  line-height:1.3;
+}
+.fast-pill{
+  font-size:.71rem;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--ok-soft);
+  color:var(--ok);
+  border:1px solid rgba(24,117,60,.25);
+  white-space:nowrap;
+}
+.choice-sub{
+  margin-top:4px;
+  font-size:.83rem;
+  color:var(--muted);
+  line-height:1.4;
+}
+.flow-action-box{
+  margin-top:16px;
+  background:var(--surface);
+  border:1px solid rgba(0,0,145,.14);
+  border-radius:var(--radius-md);
+  padding:18px 20px;
+  animation:panelIn .26s var(--ease-out) both;
+}
+.flow-action-box h3{
+  font-family:var(--font-serif);
+  font-size:1.18rem;
+  font-weight:600;
+  margin:0 0 6px;
+  color:var(--ink);
+}
+.flow-action-box p{margin:0 0 12px;font-size:.9rem;color:var(--muted)}
+.info-callout{
+  background:var(--gold-soft);
+  border-left:3.5px solid var(--gold);
+  border-radius:10px;
+  padding:11px 14px;
+  font-size:.88rem;
+  color:var(--ink);
+  margin:10px 0 14px;
+  line-height:1.45;
+}
+.flow-cta-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.flow-cta-row.left{justify-content:flex-start}
+.btn-lg{padding:12px 22px;font-size:.93rem;text-decoration:none}
+
+/* Cerfa 12669 Questionnaire Wizard */
+.wizard-card{animation:panelIn .28s var(--ease-out) both}
+.step-pills{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin-bottom:14px;
+}
+.step-pill{
+  padding:7px 8px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:var(--surface-subtle);
+  font-size:.75rem;
+  font-weight:700;
+  color:var(--muted);
+  text-align:center;
+  cursor:pointer;
+  transition:all .16s;
+}
+.step-pill.active{
+  background:var(--bleu);
+  border-color:var(--bleu);
+  color:#fff;
+}
+.step-pill.done{
+  background:var(--ok-soft);
+  border-color:rgba(24,117,60,.25);
+  color:var(--ok);
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px 14px;
+}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1 / -1}
+.field label,.field-label{
+  font-size:.82rem;
+  font-weight:700;
+  color:var(--ink);
+}
+.req{color:var(--rouge);margin-left:2px}
+.field-hint{font-size:.75rem;color:var(--muted);margin-top:1px}
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field input[type="number"]{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--surface);
+  font:500 .92rem var(--font-sans);
+  color:var(--ink);
+  transition:border-color .16s,box-shadow .16s;
+}
+.field input:focus{
+  outline:none;
+  border-color:var(--bleu);
+  box-shadow:0 0 0 3px var(--bleu-soft);
+}
+.date-triplet{
+  display:grid;
+  grid-template-columns:1fr 1fr 1.5fr;
+  gap:8px;
+}
+.seg-row{
+  display:flex;
+  gap:8px;
+}
+.seg-btn{
+  flex:1;
+  padding:10px 12px;
+  border:1.5px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--surface);
+  font:600 .89rem var(--font-sans);
+  color:var(--ink);
+  cursor:pointer;
+  transition:all .15s;
+}
+.seg-btn.on{
+  border-color:var(--bleu);
+  background:var(--bleu-soft);
+  color:var(--bleu);
+}
+.motif-stack{display:flex;flex-direction:column;gap:8px}
+.motif-card{padding:11px 14px;border-radius:12px}
+.toggle-check{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 14px;
+  border-radius:11px;
+  border:1px solid var(--line);
+  background:var(--surface-subtle);
+  cursor:pointer;
+  font-size:.88rem;
+  font-weight:600;
+  color:var(--ink);
+}
+.toggle-check input{width:18px;height:18px;accent-color:var(--bleu);cursor:pointer}
+.err-banner{
+  margin-top:12px;
+  padding:10px 13px;
+  border-radius:10px;
+  background:var(--rouge-soft);
+  color:var(--rouge);
+  font-size:.85rem;
+  font-weight:600;
+}
+.wizard-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.cerfa-done{
+  background:var(--ok-soft);
+  border:1px solid rgba(24,117,60,.28);
+  border-radius:var(--radius-md);
+  padding:18px 20px;
+  margin-top:16px;
+  animation:panelIn .3s var(--ease-out) both;
+}
+.cerfa-done h3{
+  font-family:var(--font-serif);
+  font-size:1.25rem;
+  color:var(--ok);
+  margin:0 0 6px;
+}
+.cerfa-done p{margin:0 0 10px;font-size:.9rem;color:var(--ink)}
+.cerfa-docs{
+  margin:8px 0 14px;
+  padding-left:20px;
+  font-size:.88rem;
+  color:var(--ink);
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+/* Justificatif de domicile Checker */
+.mode-pills{
+  display:inline-flex;
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:4px;
+  gap:4px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.mode-pills button{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font:600 .83rem/1.2 var(--font-sans);
+  padding:8px 13px;
+  border-radius:9px;
+  cursor:pointer;
+  transition:all .16s;
+}
+.mode-pills button.on{
+  background:var(--bleu);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,145,.18);
+}
+.doc-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:10px;
+}
+.doc-chip{
+  border:1px solid var(--line-strong);
+  background:var(--surface-subtle);
+  color:var(--ink);
+  font:600 .8rem/1.25 var(--font-sans);
+  padding:7px 12px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:all .15s var(--ease-out);
+}
+.doc-chip:hover{
+  border-color:var(--bleu);
+  background:var(--bleu-soft);
+  color:var(--bleu);
+  transform:translateY(-1px);
+}
+.doc-chip.on{
+  background:var(--bleu);
+  border-color:var(--bleu);
+  color:#fff;
+}
+.verdict-box{
+  margin-top:14px;
+  border-radius:var(--radius-md);
+  padding:16px 18px;
+  border:1.5px solid var(--line);
+  background:var(--surface-subtle);
+  animation:panelIn .24s var(--ease-out) both;
+}
+.verdict-box.ok{
+  background:var(--ok-soft);
+  border-color:rgba(24,117,60,.3);
+}
+.verdict-box.warn{
+  background:var(--gold-soft);
+  border-color:rgba(154,91,0,.28);
+}
+.verdict-box.bad{
+  background:var(--rouge-soft);
+  border-color:rgba(225,0,15,.26);
+}
+.verdict-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.76rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:8px;
+}
+.verdict-box.ok .verdict-badge{background:var(--ok);color:#fff}
+.verdict-box.warn .verdict-badge{background:var(--gold);color:#fff}
+.verdict-box.bad .verdict-badge{background:var(--rouge);color:#fff}
+.verdict-title{
+  font-family:var(--font-serif);
+  font-size:1.18rem;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 6px;
+}
+.verdict-desc{
+  font-size:.89rem;
+  color:var(--ink);
+  margin:0;
+  line-height:1.48;
+}
+.sanity-box{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px dashed rgba(22,24,34,.15);
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.sanity-q{
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(22,24,34,.1);
+  border-radius:10px;
+  padding:9px 11px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.sanity-q span{font-size:.79rem;font-weight:700;color:var(--ink)}
+.yn-row{display:flex;gap:6px}
+.yn-btn{
+  flex:1;
+  border:1px solid var(--line-strong);
+  background:#fff;
+  color:var(--muted);
+  font:700 .78rem/1.1 var(--font-sans);
+  padding:6px 8px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.yn-btn.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn-btn.no{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.sit-select{
+  width:100%;
+  padding:11px 14px;
+  border:1.5px solid var(--line-strong);
+  border-radius:12px;
+  background:var(--surface);
+  font:600 .92rem var(--font-sans);
+  color:var(--ink);
+  cursor:pointer;
+}
+.sit-select:focus{
+  outline:none;
+  border-color:var(--bleu);
+  box-shadow:0 0 0 3px var(--bleu-soft);
+}
+.req-docs{
+  margin:10px 0 0;
+  padding-left:20px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:.88rem;
+  color:var(--ink);
+}
+.doc-note{
+  margin-top:10px;
+  padding:9px 12px;
+  border-radius:9px;
+  background:rgba(255,255,255,.72);
+  font-size:.82rem;
+  color:var(--ink);
+}
+.doc-source{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.78rem;
+  color:var(--muted);
+}
+.doc-source a{color:var(--bleu);font-weight:700;text-decoration:none}
+.doc-source a:hover{text-decoration:underline}
+
+/* Grid 2 */
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+}
+
+/* Badges */
+.badges{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.badge{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 12px;
+  border-radius:12px;
+  border:1px dashed var(--line-strong);
+  color:var(--muted);
+  background:var(--surface-subtle);
+  font-size:.85rem;
+  font-weight:500;
+  transition:all .25s var(--ease-out);
+}
+.badge-icon{
+  width:31px;
+  height:31px;
+  border-radius:9px;
+  background:rgba(22,24,34,.05);
+  display:grid;
+  place-items:center;
+  font-size:1rem;
+  flex-shrink:0;
+  filter:grayscale(1) opacity(.5);
+  transition:filter .25s,transform .25s;
+}
+.badge.on{
+  border:1px solid rgba(154,91,0,.3);
+  background:var(--gold-soft);
+  color:var(--ink);
+  font-weight:700;
+}
+.badge.on .badge-icon{
+  background:#fff;
+  filter:none;
+  box-shadow:0 2px 5px rgba(154,91,0,.15);
+}
+
+/* Links */
+.links-list{display:flex;flex-direction:column;gap:9px}
+.ext-link{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--surface-subtle);
+  text-decoration:none;
+  color:var(--ink);
+  transition:border-color .18s,background .18s,transform .18s var(--ease-out);
+}
+.ext-link:hover{
+  border-color:var(--bleu);
+  background:var(--bleu-soft);
+  transform:translateY(-2px);
+}
+.ext-link strong{display:block;font-size:.9rem;font-weight:700;color:var(--bleu)}
+.ext-link small{display:block;font-size:.77rem;color:var(--muted)}
+.ext-link svg{width:16px;height:16px;color:var(--bleu);flex-shrink:0;transition:transform .18s}
+.ext-link:hover svg{transform:translate(2px,-2px)}
+
+/* Quiz Selector */
+.quiz-picker{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+  margin-bottom:18px;
+}
+.quiz-mode{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:20px 22px;
+  box-shadow:var(--shadow-sm);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:14px;
+  transition:border-color .2s,box-shadow .25s var(--ease-out),transform .22s var(--ease-out);
+}
+.quiz-mode:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.quiz-mode.active{
+  border-color:var(--bleu);
+  box-shadow:0 0 0 3px var(--bleu-soft);
+}
+.quiz-mode-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.74rem;
+  font-weight:700;
+  color:var(--bleu);
+  background:var(--bleu-soft);
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:8px;
+}
+.quiz-mode h2{
+  font-family:var(--font-serif);
+  font-size:1.32rem;
+  font-weight:600;
+  margin:0 0 6px;
+}
+.quiz-mode p{margin:0;font-size:.88rem;color:var(--muted)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:10px 18px;
+  font:700 .88rem/1.2 var(--font-sans);
+  cursor:pointer;
+  transition:background .18s,border-color .18s,transform .15s var(--ease-out),box-shadow .18s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn-primary{background:var(--bleu);color:#fff}
+.btn-primary:hover{background:var(--bleu-hover);box-shadow:0 4px 12px rgba(0,0,145,.22)}
+.btn-accent{background:var(--rouge);color:#fff}
+.btn-accent:hover{background:#C4000D;box-shadow:0 4px 12px rgba(225,0,15,.22)}
+.btn-secondary{background:var(--surface-subtle);border-color:var(--line-strong);color:var(--ink)}
+.btn-secondary:hover{background:var(--line)}
+
+/* Active Quiz Stage */
+.quiz-stage-card{animation:panelIn .3s var(--ease-out) both}
+.quiz-stage-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+  font-size:.82rem;
+  font-weight:700;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.streak-pill{
+  background:var(--gold-soft);
+  color:var(--gold);
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:700;
+}
+.quiz-prog{
+  height:6px;
+  background:var(--line);
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.quiz-prog i{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,var(--bleu),var(--rouge));
+  border-radius:999px;
+  transition:width .4s var(--ease-out);
+}
+.quiz-q{
+  font-family:var(--font-serif);
+  font-size:1.45rem;
+  font-weight:500;
+  line-height:1.28;
+  margin:0 0 18px;
+  color:var(--ink);
+}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  padding:13px 15px;
+  border:1.5px solid var(--line);
+  background:var(--surface);
+  border-radius:var(--radius-md);
+  font:600 .94rem/1.35 var(--font-sans);
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .16s,background .16s,transform .16s var(--ease-out);
+}
+.opt:hover:not(:disabled){
+  border-color:var(--bleu);
+  background:var(--bleu-soft);
+  transform:translateX(4px);
+}
+.opt:disabled{cursor:default}
+.opt-key{
+  width:27px;
+  height:27px;
+  border-radius:8px;
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  display:grid;
+  place-items:center;
+  font-size:.78rem;
+  font-weight:800;
+  color:var(--muted);
+  flex-shrink:0;
+}
+.opt.good{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.good .opt-key{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--rouge);background:var(--rouge-soft);color:var(--rouge)}
+.opt.bad .opt-key{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.quiz-fb{
+  margin-top:16px;
+  padding:13px 16px;
+  border-radius:12px;
+  font-size:.9rem;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  animation:panelIn .24s var(--ease-out) both;
+}
+.quiz-fb.ok{background:var(--ok-soft);color:var(--ok)}
+.quiz-fb.ko{background:var(--rouge-soft);color:var(--rouge)}
+.quiz-result{text-align:center;padding:14px 8px}
+.result-score{
+  font-family:var(--font-serif);
+  font-size:2.7rem;
+  font-weight:600;
+  color:var(--bleu);
+  line-height:1.1;
+  margin:6px 0 8px;
+  font-variant-numeric:tabular-nums;
+}
+.result-actions{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:18px;
+  flex-wrap:wrap;
+}
+
+/* Candidates Directory */
+.notice{
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-left:3.5px solid var(--bleu);
+  border-radius:var(--radius-md);
+  padding:14px 18px;
+  margin-bottom:16px;
+  font-size:.87rem;
+  color:var(--muted);
+}
+.notice strong{color:var(--ink)}
+
+/* Live Side-by-Side Compare Drawer */
+.compare-bar{
+  background:var(--surface);
+  border:1px solid var(--bleu);
+  box-shadow:0 0 0 3px var(--bleu-soft),var(--shadow-sm);
+  border-radius:var(--radius-lg);
+  padding:18px 20px;
+  margin-bottom:18px;
+  animation:panelIn .28s var(--ease-out) both;
+}
+.compare-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.compare-head strong{
+  font-family:var(--font-serif);
+  font-size:1.12rem;
+  color:var(--ink);
+}
+.compare-clear{
+  border:1px solid var(--line-strong);
+  background:var(--surface-subtle);
+  color:var(--muted);
+  border-radius:999px;
+  padding:5px 12px;
+  font:600 .78rem var(--font-sans);
+  cursor:pointer;
+}
+.compare-clear:hover{color:var(--ink);border-color:var(--ink)}
+.compare-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+.compare-col{
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:14px 16px;
+}
+.compare-col.empty{
+  display:grid;
+  place-items:center;
+  text-align:center;
+  border-style:dashed;
+  color:var(--muted);
+  font-size:.86rem;
+  min-height:130px;
+}
+.compare-who{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:10px;
+}
+.compare-who .cand-avatar{width:46px;height:46px;border-radius:12px}
+
+.toolbar{
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  margin-bottom:18px;
+}
+.search-wrap{position:relative}
+.search-wrap svg{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  width:17px;
+  height:17px;
+  color:var(--muted);
+  pointer-events:none;
+}
+.search-input{
+  width:100%;
+  padding:12px 14px 12px 42px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);
+  background:var(--surface);
+  font:500 .93rem var(--font-sans);
+  color:var(--ink);
+  outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.search-input:focus{
+  border-color:var(--bleu);
+  box-shadow:0 0 0 3px var(--bleu-soft);
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.chip{
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+  font:600 .8rem/1.2 var(--font-sans);
+  padding:7px 13px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:all .18s var(--ease-out);
+}
+.chip:hover{border-color:var(--line-strong);color:var(--ink);transform:translateY(-1px)}
+.chip.on{
+  background:var(--ink);
+  border-color:var(--ink);
+  color:#fff;
+}
+
+.group-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:.79rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+  margin:0 0 12px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--line);
+}
+.group-count{
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:2px 9px;
+  font-variant-numeric:tabular-nums;
+}
+
+.cand-list{display:flex;flex-direction:column}
+.cand{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:14px 0;
+  border-top:1px solid var(--line);
+}
+.cand:first-child{border-top:0;padding-top:2px}
+.cand:last-child{padding-bottom:2px}
+.cand-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+.cand-id{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  min-width:0;
+  flex:1;
+}
+.cand-avatar{
+  position:relative;
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--bleu-soft),#DFE2FA);
+  border:1px solid var(--line-strong);
+  color:var(--bleu);
+  font-family:var(--font-serif);
+  font-weight:600;
+  font-size:1.05rem;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  flex-shrink:0;
+  transition:transform .25s var(--ease-out);
+}
+.cand:hover .cand-avatar{transform:scale(1.04)}
+.cand-avatar img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 18%;
+  opacity:0;
+  transition:opacity .3s ease;
+}
+.cand-avatar img.loaded{opacity:1}
+.cand-info{min-width:0;flex:1}
+.cand-name{
+  font-weight:700;
+  font-size:1rem;
+  color:var(--ink);
+  line-height:1.25;
+}
+.cand-note{
+  margin-top:3px;
+  font-size:.82rem;
+  color:var(--muted);
+  line-height:1.4;
+}
+.cand-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:7px;
+}
+.cand-tag{
+  border:0;
+  font:600 .73rem/1.2 var(--font-sans);
+  color:var(--bleu);
+  background:var(--bleu-soft);
+  padding:3px 9px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .15s,color .15s,transform .15s;
+}
+.cand-tag:hover{
+  background:var(--bleu);
+  color:#fff;
+  transform:translateY(-1px);
+}
+.cand-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:7px;
+  flex-shrink:0;
+  max-width:48%;
+}
+.cand-party{
+  font-size:.81rem;
+  font-weight:600;
+  color:var(--muted);
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  padding:4px 11px;
+  border-radius:999px;
+  text-align:right;
+}
+.cand-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.prog-toggle,.cmp-btn{
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--ink);
+  font:600 .77rem/1.2 var(--font-sans);
+  padding:6px 11px;
+  border-radius:999px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:background .16s,border-color .16s,color .16s,transform .15s;
+}
+.prog-toggle{
+  border-color:rgba(0,0,145,.25);
+  background:var(--bleu-soft);
+  color:var(--bleu);
+}
+.prog-toggle:hover,.prog-toggle[aria-expanded="true"]{
+  background:var(--bleu);
+  border-color:var(--bleu);
+  color:#fff;
+}
+.cmp-btn:hover{border-color:var(--ink)}
+.cmp-btn.picked{
+  background:var(--ink);
+  border-color:var(--ink);
+  color:#fff;
+}
+
+/* Smooth CSS Grid Accordion for Programs */
+.prog-collapse{
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  margin-left:69px;
+  margin-top:0;
+  transition:grid-template-rows .32s var(--ease-out),opacity .25s ease,margin-top .25s ease;
+}
+.prog-collapse.open{
+  grid-template-rows:1fr;
+  opacity:1;
+  margin-top:11px;
+}
+.prog-inner{overflow:hidden}
+.prog-panel{
+  background:var(--surface-subtle);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+}
+.prog-title{
+  font-family:var(--font-serif);
+  font-size:.98rem;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 8px;
+}
+.prog-list{
+  margin:0;
+  padding:0 0 0 18px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:.88rem;
+  color:var(--ink);
+}
+.prog-list li::marker{color:var(--rouge)}
+.prog-foot{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px dashed var(--line-strong);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.76rem;
+  color:var(--muted);
+}
+.prog-foot a{color:var(--bleu);font-weight:700;text-decoration:none}
+.prog-foot a:hover{text-decoration:underline}
+
+.oth-box{
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px dashed var(--line-strong);
+  font-size:.84rem;
+  color:var(--muted);
+  line-height:1.55;
+}
+.oth-box strong{color:var(--ink);font-weight:700}
+
+.source-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:14px 18px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  font-size:.84rem;
+  color:var(--muted);
+}
+.source-bar a{color:var(--bleu);font-weight:700;text-decoration:none}
+.source-bar a:hover{text-decoration:underline}
+.empty-state{text-align:center;padding:32px 16px;color:var(--muted)}
+
+/* Footer */
+footer{
+  margin-top:28px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:.82rem;
+  color:var(--muted);
+}
+footer a{color:var(--bleu);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+
+button:focus-visible,a:focus-visible,input:focus-visible{
+  outline:2px solid var(--bleu);
+  outline-offset:2px;
+}
+
+@media (max-width:740px){
+  .hero{grid-template-columns:1fr;padding:18px}
+  .status-box{min-width:0}
+  .dates-strip{grid-template-columns:1fr}
+  .grid-2,.quiz-picker,.compare-grid,.choice-grid,.form-grid,.sanity-box{grid-template-columns:1fr}
+  .step-pills{grid-template-columns:repeat(2,1fr)}
+  .flow-box,.card{padding:18px}
+  .cand-top{flex-direction:column;gap:10px}
+  .cand-right{max-width:100%;align-items:flex-start}
+  .cand-actions{justify-content:flex-start}
+  .cand-party{text-align:left}
+  .prog-collapse{margin-left:0}
+}
+@media (max-width:460px){
+  .header{padding:10px 14px}
+  .brand-sub{display:none}
+  .brand-title{font-size:1.2rem}
+  main{padding:16px 14px 56px}
+  .badges{grid-template-columns:1fr}
+  .tabs button{padding:10px 6px;gap:5px;font-size:.83rem}
+  .tab-count{display:none}
+  .modal-backdrop{place-items:end center;padding:0}
+  .modal{max-width:none;border-radius:22px 22px 0 0;max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .cd-num{font-size:1.4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<div class="tricolor" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="header-wrap" id="header-wrap">
+  <div class="header">
+    <div class="brand">
+      <button type="button" class="brand-mark" id="brand-logo" aria-expanded="false" aria-label="Urne surprise" title="Clique pour voir !">
+        <svg class="logo-box" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="logo-ballot">
+            <path d="M8 12V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6"/>
+            <path d="M10 8.5 11.5 10 14.5 7"/>
+          </g>
+          <path class="box-lid" d="M5 12h14"/>
+          <path d="M5 12L4 19h16l-1-7"/>
+        </svg>
+        <svg class="logo-hen" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M19.5 7.5c0-1.6 1.5-2.5 2.7-1.6.7-.9 2.2-.5 2.4.8.9-.2 1.7.7 1.4 1.6-.2.7-.8 1.2-1.5 1.2h-4.2c-.5 0-.8-.9-.8-2Z" fill="#E1000F" stroke="#000091" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M23.5 13.8c0 1.3-.8 2.2-1.7 2.2s-1.5-.9-1.3-2.1l3-.1Z" fill="#E1000F" stroke="#000091" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M24.8 11.2l3.4 1.2-3.3 1.4-.1-2.6Z" fill="#F59E0B" stroke="#000091" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M5.5 14.5c1.6-.4 3.2.5 4.2 1.8.8-2.3 3.2-3.4 5.8-2.8 1.4.3 2.3-.5 2.6-2 .3-1.8 1.7-3 3.5-3 2 0 3.5 1.5 3.5 3.6 0 1.4-.6 2.6-1.5 3.4-.3 3.6-3.1 6.5-6.9 6.8l.4 2.5h2.2a.9.9 0 0 1 0 1.8h-4.6a.9.9 0 0 1-.9-.8l-.5-3.4c-.7 0-1.4-.1-2.1-.3l-.7 3.7a.9.9 0 0 1-.9.8H7.2a.9.9 0 0 1 0-1.8h2l.6-3.1c-2.3-1.2-3.8-3.4-4.1-6.1-.1-.6-.4-1-.9-1.2-.6-.2-.8-1-.3-1.5.4-.4.9-.5 1-.4Z" fill="#FFFFFF" stroke="#000091" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="22.3" cy="11.2" r="1.05" fill="#000091"/>
+          <path d="M12.5 16.5c1.8 1.8 4.6 1.8 6.4 0" stroke="#000091" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="brand-text">
+        <span class="brand-title" id="brand-title">Je vote !</span>
+        <span class="brand-sub" id="brand-sub"></span>
+      </div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" id="btn-fr">FR</button>
+      <button type="button" id="btn-en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-h1">
+    <div>
+      <div class="hero-kicker"><span class="live-dot" aria-hidden="true"></span><span id="hero-kicker"></span></div>
+      <h1 id="hero-h1"></h1>
+      <p class="hero-desc" id="hero-desc"></p>
+    </div>
+
+    <div class="status-box" id="status-box" aria-live="polite">
+      <div class="duck-badge" id="duck-btn" title="Coin-coin !">🦆</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="ring-bg" cx="32" cy="32" r="27"></circle>
+          <circle class="ring-fg" id="ring-fg" cx="32" cy="32" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65"></circle>
+        </svg>
+        <div class="ring-val" id="xp-val">0 XP</div>
+      </div>
+      <div class="status-meta">
+        <div class="status-lvl" id="lvl-num"></div>
+        <div class="status-name" id="lvl-name"></div>
+        <div class="status-next" id="lvl-next"></div>
+      </div>
+    </div>
+
+    <div class="dates-strip" id="dates-strip"></div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Navigation"></nav>
+
+  <section id="t0" role="tabpanel" aria-labelledby="tab-0"></section>
+  <section id="t1" role="tabpanel" aria-labelledby="tab-1" hidden></section>
+  <section id="t2" role="tabpanel" aria-labelledby="tab-2" hidden></section>
+
+  <footer>
+    <span id="foot-text"></span>
+    <span id="foot-links"></span>
+  </footer>
+</main>
+
+<script src="pdf-lib.min.js"></script>
+<script>
+(function(){
+  var L = (navigator.language || "fr").slice(0,2) === "en" ? "en" : "fr";
+
+  var S = { xp: 0, q: {}, done: {} };
+  try {
+    var saved = JSON.parse(localStorage.getItem("jvg") || "null");
+    if (saved && typeof saved === "object") {
+      S.xp = typeof saved.xp === "number" ? saved.xp : 0;
+      S.q = (saved.q && typeof saved.q === "object" && !Array.isArray(saved.q)) ? saved.q : {};
+      S.done = (saved.done && typeof saved.done === "object") ? saved.done : {};
+    }
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem("jvg", JSON.stringify(S)); } catch (e) {}
+  }
+
+  var UI = {
+    fr: {
+      pageTitle: "Je vote ! · 2027",
+      brandTitle: "Je vote !",
+      sub: "Présidentielle 2027 · Sans prise de tête",
+      kicker: "Présidentielle 2027 · Compte à rebours",
+      h1: "Prêt·e à voter en 2027 ?",
+      desc: "Pas besoin de te prendre la tête : vérifie que tout est bon, joue aux petits quiz et compare facilement qui se présente.",
+      tabs: ["M’inscrire", "Quiz", "Qui se présente ?"],
+      lvLabel: "Niv.",
+      lv: ["Œuf de votant·e", "Caneton au courant", "Canard prêt à voter", "Super-canard du vote"],
+      nx: "Plus que {n} XP avant le niveau suivant",
+      max: "Niveau max, bravo ! 🏆",
+      levelUpToast: "Niveau supérieur : {name} ! 🎉",
+      quackToast: "Coin-coin ! Prêt·e pour les urnes ? 🦆",
+      henToast: "Cot-cot ! 🐔 Une poule dans l’urne !",
+      logoTip: "Clique sur l’urne !",
+      dates: [
+        { label: "Dernier jour pour s’inscrire", val: "12 mars 2027", iso: "2027-03-12T23:59:59", urgent: true, live: true },
+        { label: "1er tour", val: "18 avril 2027", iso: "2027-04-18T08:00:00" },
+        { label: "2e tour", val: "2 mai 2027", iso: "2027-05-02T08:00:00" }
+      ],
+      daysFmt: "Dans {d} j",
+      today: "Aujourd’hui !",
+      passed: "Passé",
+      remHint: "🔔 Clique sur une date pour l’ajouter à ton agenda",
+      remAll: "📅 Ajouter les 3 dates d’un coup",
+      remAria: "ajouter un rappel dans mon agenda",
+      remKicker: "🔔 Rappel dans ton agenda",
+      remUnits: ["jours", "heures", "min", "sec"],
+      remGoogle: "Google Agenda",
+      remGoogleSub: "S’ouvre dans un nouvel onglet",
+      remOutlook: "Outlook",
+      remOutlookSub: "Outlook.com · Microsoft 365",
+      remIcs: "Apple Calendrier & autres",
+      remIcsSub: "Fichier .ics avec les rappels déjà réglés",
+      remFootTxt: "Les 3 dates clés dans un seul fichier",
+      remAllBtn: "Tout ajouter (.ics)",
+      remAdded: "Rappel ajouté ! 🔔",
+      remAllAdded: "Les 3 dates sont dans ton agenda ! 📅",
+      remClose: "Fermer",
+      calName: "Je vote ! · Présidentielle 2027",
+      flowTitle: "Quelle est ta situation ?",
+      flowLead: "Je veux…",
+      optCheckTitle: "Vérifier si je suis sur la liste électorale",
+      optCheckSub: "Savoir en 2 minutes si je suis déjà inscrit·e et où je vote.",
+      optSignupTitle: "M’inscrire pour voter",
+      optSignupSub: "Première inscription, déménagement ou changement d’adresse.",
+      checkBoxTitle: "Vérifie ta situation sur le site officiel",
+      checkBoxText: "On t’envoie vers le portail du ministère de l’Intérieur. Connecte-toi avec FranceConnect ou crée ton compte pour voir ton bureau de vote.",
+      checkBtn: "Vérifier ma situation sur interieur.gouv.fr ↗",
+      checkSwitch: "Pas inscrit·e ? M’inscrire maintenant →",
+      checkToast: "Vérification lancée ! +20 XP 🔍",
+      signupHowTitle: "Comment veux-tu t’inscrire ?",
+      signupHowLead: "Choisis ton option :",
+      optPaperTitle: "En mairie (formulaire papier)",
+      optPaperBadge: "⚡ Plus rapide",
+      optPaperSub: "Souvent traité plus vite ! Remplis notre questionnaire, télécharge le Cerfa 12669 déjà rempli et dépose-le en mairie.",
+      optOnlineTitle: "En ligne sur le site officiel",
+      optOnlineSub: "Tout faire depuis chez toi sur le site du ministère de l’Intérieur.",
+      onlineTitle: "T’inscrire en ligne",
+      onlineTip: "Important : sur le site officiel, pense à créer un nouveau compte (ou connecte-toi avec FranceConnect) avant de démarrer ta demande.",
+      onlineDocs: "Garde sous la main ta pièce d’identité et un justificatif de domicile de moins de 3 mois (en photo ou PDF).",
+      onlineBtn: "Créer un compte et m’inscrire en ligne ↗",
+      onlineToast: "Démarche en ligne ouverte ! +20 XP 💻",
+      wizTitle: "Questionnaire Cerfa 12669",
+      wizSub: "Réponds tranquillement : on remplit le formulaire officiel à ta place.",
+      wizSteps: ["1. Identité", "2. Commune & motif", "3. Adresse", "4. Contact & PDF"],
+      wizPrev: "← Précédent",
+      wizNext: "Suivant →",
+      wizGen: "📄 Générer et télécharger le PDF 12669",
+      wizBusy: "Génération du PDF…",
+      wizErrReq: "Merci de remplir les champs obligatoires marqués d’une *.",
+      wizErrDate: "Entre une date de naissance valide (JJ / MM / AAAA).",
+      wizErrPdf: "Impossible de générer le PDF pour le moment. Réessaie.",
+      cerfaDoneTitle: "Ton PDF Cerfa 12669 est rempli et téléchargé ! 🎉",
+      cerfaDoneSub: "Il ne reste plus qu’à l’imprimer, le signer et le déposer (ou l’envoyer) au service des élections de ta mairie avant le 12 mars 2027, avec :",
+      cerfaDocs: [
+        "Ce formulaire Cerfa 12669*02 imprimé",
+        "Une photocopie de ta pièce d’identité (carte nationale d’identité recto-verso ou passeport valide ou expiré depuis moins de 5 ans)",
+        "Un justificatif de domicile de moins de 3 mois (facture d’électricité, de gaz, d’eau ou de téléphone fixe à ton nom)"
+      ],
+      cerfaRedownload: "📥 Re-télécharger le PDF",
+      cerfaEdit: "✏️ Modifier mes réponses",
+      cerfaCheckDoc: "🔍 Vérifier mon justificatif ↓",
+      cerfaToast: "Cerfa 12669 rempli et téléchargé ! +30 XP 📄",
+      docTitle: "Mon justificatif de domicile est-il autorisé ?",
+      docSub: "Vérifie en 10 secondes si ton document passe en mairie (règles officielles Service-Public).",
+      docModeDoc: "🔍 Tester un document",
+      docModeSit: "📋 Selon ma situation",
+      docSearchPh: "Tape un document (ex : électricité, loyer, mobile, salaire, hébergement, impôts)…",
+      docNoMatch: "Aucun document trouvé. Essaie un mot simple comme « électricité », « loyer », « salaire », « impôt » ou « hébergement ».",
+      docRecentQ: "Date-t-il de moins de 3 mois ?",
+      docNameQ: "Est-il à ton nom avec ton adresse dans la commune ?",
+      docYes: "Oui",
+      docNo: "Non",
+      docSitPrompt: "Choisis ta situation :",
+      docJumpHosted: "Logé·e chez un parent ou un proche ? Voir les pièces →",
+      docJumpSit: "Voir la liste complète des pièces pour ce cas →",
+      docBadAgeTitle: "Refusé : document trop ancien",
+      docBadAgeDesc: "La mairie demande un justificatif de moins de 3 mois. Trouve une facture ou attestation plus récente (seule exception : la redevance d’enlèvement des ordures ménagères, où la plus récente suffit).",
+      docBadNameTitle: "Pas valable tout seul",
+      docBadNameDesc: "Pour s’inscrire seul·e avec ce papier, il doit être à ton nom et à ton adresse dans la commune. Si tu habites chez tes parents ou un proche (facture à leur nom), utilise la procédure « Logé·e chez un proche ».",
+      docStatusLabels: { ok: "✅ Autorisé", warn: "⚠️ Sous conditions", bad: "❌ Non autorisé" },
+      docSourceTxt: "Règles officielles Service-Public (F1965 · vérifié le 13 août 2026)",
+      docSourceLink: "Voir la fiche Service-Public ↗",
+      bd: "Tes badges",
+      linksTitle: "Les autres sites utiles",
+      linksSub: "Procuration et infos officielles de l’État.",
+      quiz1: "Quiz rapide",
+      quiz1Desc: "5 questions simples sur les dates et les règles pour voter en 2027.",
+      quiz2: "Qui est avec qui ?",
+      quiz2Desc: "Retrouve le parti de 5 personnalités qui se présentent.",
+      start: "C’est parti !",
+      again: "Rejouer",
+      switchQuiz: "Essayer l’autre",
+      questionOf: "Question {i} / {n}",
+      streak: "Série : {n}",
+      score: "Ton score",
+      scorePerfect: "Carton plein ! Tu es au top 🦆",
+      scoreGood: "Bien joué ! Encore une partie pour le sans-faute ?",
+      scoreTry: "Bon début ! Relance une partie pour tout retenir facilement.",
+      ok: "Bien joué ! +10 XP 🦆",
+      ko: "Raté ! C’était : ",
+      nextq: "Suivant",
+      finish: "Voir mon score",
+      cdTitle: "Petit rappel (liste du 20 nov. 2026)",
+      cd: "Liste reprise de LCP. La vraie liste définitive sera validée mi-mars 2027, une fois les 500 signatures d’élus réunies. Même place pour tout le monde, par ordre alphabétique, sans avis. Clique sur un thème pour filtrer ou sur « Comparer » pour voir deux programmes côte à côte.",
+      searchPh: "Chercher un nom, un parti ou un thème (ex : retraite, école, écologie)…",
+      progShow: "Son programme ▾",
+      progHide: "Fermer ▴",
+      cmpAdd: "Comparer",
+      cmpPicked: "Sélectionné ✓",
+      cmpTitle: "Face-à-face des idées",
+      cmpEmpty: "Clique sur « Comparer » sur une deuxième personne pour voir leurs idées côte à côte.",
+      cmpClear: "Tout effacer",
+      progHeading: "Les grandes idées annoncées",
+      progNote: "Résumé neutre (nov. 2026) · Photo : Wikimedia Commons",
+      wikiLink: "Fiche Wikipédia ↗",
+      allFilter: "Tout le monde",
+      filterLabels: { a: "Officiels", b: "Centre & droite", c: "Sous conditions", d: "Autres", e: "Hésitent encore" },
+      noMatch: "Personne ne correspond à cette recherche.",
+      othTitle: "D’autres noms annoncés, moins connus :",
+      sourceLabel: "D’où vient cette liste :",
+      src: "Site fait maison, pas officiel. Pour être sûr·e à 100 %, vérifie sur les vrais sites de l’État."
+    },
+    en: {
+      pageTitle: "Je vote! · 2027",
+      brandTitle: "Je vote!",
+      sub: "2027 French election · No stress",
+      kicker: "2027 French Election · Live countdown",
+      h1: "Ready to vote in 2027?",
+      desc: "No complicated stuff — tick off your prep, play quick quizzes, and compare who’s running side by side.",
+      tabs: ["Register", "Quizzes", "Who’s running?"],
+      lvLabel: "Lvl",
+      lv: ["Voting egg", "Curious duckling", "Ballot-ready duck", "Super voting duck"],
+      nx: "{n} XP to level up",
+      max: "Max level reached! 🏆",
+      levelUpToast: "Level up: {name}! 🎉",
+      quackToast: "Quack! Ready for ballot day? 🦆",
+      henToast: "Cluck-cluck! 🐔 Surprise hen in the ballot box!",
+      logoTip: "Click the ballot box!",
+      dates: [
+        { label: "Last day to sign up", val: "12 March 2027", iso: "2027-03-12T23:59:59", urgent: true, live: true },
+        { label: "1st round", val: "18 April 2027", iso: "2027-04-18T08:00:00" },
+        { label: "2nd round", val: "2 May 2027", iso: "2027-05-02T08:00:00" }
+      ],
+      daysFmt: "In {d}d",
+      today: "Today!",
+      passed: "Passed",
+      remHint: "🔔 Tap a date to add it to your calendar",
+      remAll: "📅 Add all 3 dates at once",
+      remAria: "add a reminder to my calendar",
+      remKicker: "🔔 Calendar reminder",
+      remUnits: ["days", "hours", "min", "sec"],
+      remGoogle: "Google Calendar",
+      remGoogleSub: "Opens in a new tab",
+      remOutlook: "Outlook",
+      remOutlookSub: "Outlook.com · Microsoft 365",
+      remIcs: "Apple Calendar & others",
+      remIcsSub: ".ics file with reminders already set",
+      remFootTxt: "All 3 key dates in one file",
+      remAllBtn: "Add all (.ics)",
+      remAdded: "Reminder added! 🔔",
+      remAllAdded: "All 3 dates are in your calendar! 📅",
+      remClose: "Close",
+      calName: "Je vote! · French election 2027",
+      flowTitle: "What’s your situation?",
+      flowLead: "I want to…",
+      optCheckTitle: "Check if I’m on the electoral list",
+      optCheckSub: "See in 2 minutes if you’re already registered and where you vote.",
+      optSignupTitle: "Sign up to vote",
+      optSignupSub: "First-time registration, move, or address change.",
+      checkBoxTitle: "Check your status on the official site",
+      checkBoxText: "We’ll take you to the French Ministry of the Interior portal. Sign in with FranceConnect or create an account to see your polling station.",
+      checkBtn: "Check my status on interieur.gouv.fr ↗",
+      checkSwitch: "Not registered yet? Sign up now →",
+      checkToast: "Status check opened! +20 XP 🔍",
+      signupHowTitle: "How do you want to sign up?",
+      signupHowLead: "Pick an option:",
+      optPaperTitle: "At city hall (paper form)",
+      optPaperBadge: "⚡ Faster",
+      optPaperSub: "Often processed faster! Fill out our quick questionnaire, download your filled Cerfa 12669 PDF, and drop it off at city hall.",
+      optOnlineTitle: "Online on the official website",
+      optOnlineSub: "Do it all from home on the Ministry of the Interior site.",
+      onlineTitle: "Sign up online",
+      onlineTip: "Important: on the official portal, make sure to create a new account (or sign in with FranceConnect) before starting your application.",
+      onlineDocs: "Keep your photo ID and a recent proof of address (< 3 months) ready as photos or PDFs.",
+      onlineBtn: "Create an account & sign up online ↗",
+      onlineToast: "Online sign-up opened! +20 XP 💻",
+      wizTitle: "Cerfa 12669 Questionnaire",
+      wizSub: "Answer a few quick questions and we’ll fill the official PDF form for you.",
+      wizSteps: ["1. Identity", "2. City & reason", "3. Address", "4. Contact & PDF"],
+      wizPrev: "← Back",
+      wizNext: "Next →",
+      wizGen: "📄 Generate & download filled PDF 12669",
+      wizBusy: "Building your PDF…",
+      wizErrReq: "Please fill in the required fields marked with *.",
+      wizErrDate: "Please enter a valid birth date (DD / MM / YYYY).",
+      wizErrPdf: "Could not build the PDF right now. Please try again.",
+      cerfaDoneTitle: "Your Cerfa 12669 PDF is filled and downloaded! 🎉",
+      cerfaDoneSub: "Print it, sign it, and drop it off (or mail it) to your city hall’s elections office before 12 March 2027, along with:",
+      cerfaDocs: [
+        "This printed Cerfa 12669*02 form",
+        "A photocopy of your valid ID (or expired < 5 years: French ID card front/back or passport photo pages)",
+        "Proof of address under 3 months old (utility or landline phone bill in your name)"
+      ],
+      cerfaRedownload: "📥 Download PDF again",
+      cerfaEdit: "✏️ Edit my answers",
+      cerfaCheckDoc: "🔍 Check my proof of address ↓",
+      cerfaToast: "Cerfa 12669 filled & downloaded! +30 XP 📄",
+      docTitle: "Is my proof of address accepted?",
+      docSub: "Check in 10 seconds if your document is allowed at city hall (official Service-Public rules).",
+      docModeDoc: "🔍 Check a document",
+      docModeSit: "📋 By my situation",
+      docSearchPh: "Search a document (e.g. electricity, rent, mobile, payslip, hosted, tax)…",
+      docNoMatch: "No matching document. Try a simple word like “electricity”, “rent”, “payslip”, “tax”, or “hosted”.",
+      docRecentQ: "Is it less than 3 months old?",
+      docNameQ: "Is it in your name at your address in this town?",
+      docYes: "Yes",
+      docNo: "No",
+      docSitPrompt: "Pick your situation:",
+      docJumpHosted: "Living with parents or a friend? See required docs →",
+      docJumpSit: "See full required docs for this situation →",
+      docBadAgeTitle: "Not accepted: too old",
+      docBadAgeDesc: "City hall requires a document under 3 months old. Use a more recent bill or statement (only exception: household waste fee, where the most recent one is accepted).",
+      docBadNameTitle: "Not valid on its own",
+      docBadNameDesc: "To register on your own with this document, it must have your own name and address in the town. If the bill is in a parent’s or host’s name, check the “Living with family/friend” rules.",
+      docStatusLabels: { ok: "✅ Authorized", warn: "⚠️ With extra docs", bad: "❌ Not authorized" },
+      docSourceTxt: "Official Service-Public rules (F1965 · verified 13 Aug 2026)",
+      docSourceLink: "Read Service-Public page ↗",
+      bd: "Your badges",
+      linksTitle: "Other handy links",
+      linksSub: "Proxy voting and official government info.",
+      quiz1: "Quick quiz",
+      quiz1Desc: "5 easy questions on how voting works and the big 2027 dates.",
+      quiz2: "Who’s with who?",
+      quiz2Desc: "Match 5 people running with their party or movement.",
+      start: "Let’s go!",
+      again: "Play again",
+      switchQuiz: "Try the other one",
+      questionOf: "Question {i} / {n}",
+      streak: "Streak: {n}",
+      score: "Your score",
+      scorePerfect: "Nailed it! You’re totally ready 🦆",
+      scoreGood: "Nice job! One more round for a perfect score?",
+      scoreTry: "Good start! Play again to lock in the key dates and parties.",
+      ok: "Spot on! +10 XP 🦆",
+      ko: "Oops! It’s: ",
+      nextq: "Next",
+      finish: "See my score",
+      cdTitle: "Quick heads-up (list from 20 Nov 2026)",
+      cd: "Based on LCP’s working list. The official list comes out mid-March 2027 once each candidate gets 500 elected-official signatures. Same format for everyone, alphabetical, zero opinions. Click any topic tag to filter, or hit Compare to view two platforms side by side.",
+      searchPh: "Search a name, party, or topic (e.g. pensions, schools, climate)…",
+      progShow: "See program ▾",
+      progHide: "Hide ▴",
+      cmpAdd: "Compare",
+      cmpPicked: "Picked ✓",
+      cmpTitle: "Side-by-side comparison",
+      cmpEmpty: "Tap “Compare” on a second candidate to view their ideas side by side.",
+      cmpClear: "Clear",
+      progHeading: "Main announced ideas",
+      progNote: "Neutral summary (Nov 2026) · Photo: Wikimedia Commons",
+      wikiLink: "Wikipedia bio ↗",
+      allFilter: "Everyone",
+      filterLabels: { a: "Official", b: "Centre & right", c: "Maybe", d: "Others", e: "Still thinking" },
+      noMatch: "Nobody matches that search.",
+      othTitle: "Other names announced, lesser known:",
+      sourceLabel: "Where this list comes from:",
+      src: "Homemade, unofficial site. Always double-check on official French government sites."
+    }
+  };
+
+  var LV = [0, 30, 75, 130];
+
+  var OFFICIAL_LINKS = [
+    { url: "https://www.maprocuration.gouv.fr", host: "maprocuration.gouv.fr", fr: "Demander une procuration", en: "Set up a proxy vote" },
+    { url: "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles", host: "info.gouv.fr", fr: "Les infos officielles 2027", en: "Official 2027 election info" },
+    { url: "https://www.service-public.gouv.fr/particuliers/vosdroits/N47", host: "service-public.gouv.fr", fr: "Tout savoir sur les listes électorales", en: "All about voter registration" }
+  ];
+
+  var DOCS_LIST = [
+    {
+      id: "utilities",
+      status: "ok",
+      sanity: true,
+      jumpSit: "parent_u26",
+      kw: "eau electricite edf engie gaz telephone fixe facture attestation box",
+      chip: { fr: "⚡ Eau / Électricité / Gaz / Tél. fixe", en: "⚡ Water / Power / Gas / Landline" },
+      title: { fr: "Facture ou attestation d’eau, d’électricité, de gaz ou de téléphone fixe", en: "Water, electricity, gas or landline phone bill / statement" },
+      desc: {
+        fr: "Acceptée si elle est établie par l’entreprise à ton nom, mentionne l’adresse de ton domicile réel (ou résidence continue depuis ≥ 6 mois) dans la commune, et date de moins de 3 mois.",
+        en: "Accepted when issued by the provider in your name, showing your real address (or continuous ≥ 6-month residence) in the town, and dated less than 3 months ago."
+      }
+    },
+    {
+      id: "insurance",
+      status: "ok",
+      sanity: true,
+      jumpSit: "parent_u26",
+      kw: "assurance habitation logement attestation contrat",
+      chip: { fr: "🏠 Assurance habitation", en: "🏠 Home insurance" },
+      title: { fr: "Attestation d’assurance habitation", en: "Home insurance certificate" },
+      desc: {
+        fr: "Acceptée (domicile réel ou résidence continue depuis ≥ 6 mois) si elle est à ton nom, mentionne l’adresse dans la commune et date de moins de 3 mois.",
+        en: "Accepted (home or ≥ 6-month residence) when in your name, showing the town address, and issued less than 3 months ago."
+      }
+    },
+    {
+      id: "rent_printed",
+      status: "ok",
+      sanity: true,
+      jumpSit: "other_host",
+      kw: "quittance loyer bailleur agence imprimee non manuscrite",
+      chip: { fr: "🧾 Quittance de loyer (imprimée)", en: "🧾 Rent receipt (printed)" },
+      title: { fr: "Quittance de loyer non manuscrite", en: "Printed (non-handwritten) rent receipt" },
+      desc: {
+        fr: "Acceptée (domicile réel ou résidence ≥ 6 mois) si elle n’est pas écrite à la main, est à ton nom, mentionne l’adresse dans la commune et date de moins de 3 mois.",
+        en: "Accepted (home or ≥ 6-month residence) as long as it is not handwritten, is in your name, shows your town address, and is under 3 months old."
+      }
+    },
+    {
+      id: "rent_hand",
+      status: "bad",
+      kw: "quittance loyer manuscrite ecrite main proprietaire",
+      chip: { fr: "✍️ Quittance manuscrite", en: "✍️ Handwritten rent receipt" },
+      title: { fr: "Quittance de loyer manuscrite (écrite à la main)", en: "Handwritten rent receipt" },
+      desc: {
+        fr: "Non autorisée pour prouver ton domicile : Service-Public exige une quittance de loyer non manuscrite (imprimée). Utilise plutôt une attestation d’assurance habitation, une facture d’énergie/eau/tél. fixe ou un bulletin de salaire de moins de 3 mois.",
+        en: "Not accepted: official rules require a non-handwritten (printed) rent receipt. Use a home insurance certificate, utility/landline bill, or payslip under 3 months old instead."
+      }
+    },
+    {
+      id: "payslip",
+      status: "ok",
+      sanity: true,
+      jumpSit: "parent_26",
+      kw: "bulletin salaire fiche paie titre pension retraite",
+      chip: { fr: "💼 Bulletin de salaire / Pension", en: "💼 Payslip / Pension statement" },
+      title: { fr: "Bulletin de salaire ou titre de pension", en: "Payslip or pension statement" },
+      desc: {
+        fr: "Accepté pour justifier ton domicile réel s’il date de moins de 3 mois, est à ton nom et indique ton adresse dans la commune. Il sert aussi de preuve de lien avec la commune si tu es hébergé·e chez un parent (≥ 26 ans) ou un proche !",
+        en: "Accepted for your main home when under 3 months old, in your name, and showing your town address. Also works as your address-link proof if hosted by parents (26+) or a friend!"
+      }
+    },
+    {
+      id: "trash",
+      status: "ok",
+      sanity: "nameOnly",
+      kw: "redevance enlevement ordures menageres dechets taxe poubelle",
+      chip: { fr: "🗑️ Redevance ordures ménagères", en: "🗑️ Household waste fee" },
+      title: { fr: "Redevance d’enlèvement des ordures ménagères", en: "Household waste collection fee" },
+      desc: {
+        fr: "Acceptée pour ton domicile réel dans la commune : il suffit de présenter la plus récente établie à ton nom avec ton adresse (pas de règle stricte des 3 mois ici).",
+        en: "Accepted for your main home: simply provide the most recent statement in your name at that address (no strict 3-month limit)."
+      }
+    },
+    {
+      id: "mobile",
+      status: "bad",
+      kw: "telephone portable mobile forfait smartphone sfr orange free bouygues",
+      chip: { fr: "📱 Facture de mobile", en: "📱 Mobile phone bill" },
+      title: { fr: "Facture de téléphone mobile (forfait portable)", en: "Mobile phone bill" },
+      desc: {
+        fr: "Attention : non mentionnée dans la liste officielle (qui autorise uniquement le téléphone fixe, l’eau, l’électricité ou le gaz) et très souvent refusée en mairie. Privilégie une attestation d’assurance habitation, un bulletin de salaire ou une facture d’énergie/eau/tél. fixe de moins de 3 mois.",
+        en: "Watch out: not listed in the official rules (which specifically cite landline phone, water, electricity, or gas) and frequently rejected at city hall. Use home insurance, a payslip, or a utility/landline bill instead."
+      }
+    },
+    {
+      id: "hosted",
+      status: "warn",
+      jumpSit: "parent_26",
+      kw: "attestation certificat hebergement loge parent ami proche famille 26 ans livret famille",
+      chip: { fr: "🏡 Certificat d’hébergement", en: "🏡 Hosting certificate" },
+      title: { fr: "Certificat d’hébergement (logé·e chez un parent ou proche)", en: "Hosting certificate (living with family or a friend)" },
+      desc: {
+        fr: "Accepté uniquement accompagné d’autres pièces : • Chez tes parents (< 26 ans) : facture < 3 mois du parent + preuve de filiation (livret de famille ou acte de naissance), pas besoin de certificat d’hébergement. • Chez tes parents (≥ 26 ans) ou chez un proche : certificat d’hébergement < 3 mois + document à ton nom à cette adresse (ex. fiche de paie) + copie de la CNI de l’hébergeant.",
+        en: "Accepted only with supporting docs: • With parents (under 26): parent’s < 3-month bill + proof of relationship (family book or birth certificate). • With parents (26+) or someone else: < 3-month hosting letter + document with your name at that address (e.g. payslip) + copy of host’s ID."
+      }
+    },
+    {
+      id: "tax",
+      status: "warn",
+      jumpSit: "taxpayer",
+      kw: "impot local locaux taxe fonciere habitation residence secondaire cfe ddfp avis imposition",
+      chip: { fr: "🏛️ Impôts locaux (2 ans)", en: "🏛️ Local tax (2 years)" },
+      title: { fr: "Avis d’impôts locaux ou certificat de la DDFP", en: "Local tax notices or DDFP certificate" },
+      desc: {
+        fr: "Accepté si tu es contribuable dans la commune depuis au moins 2 ans (taxe d’habitation sur résidence secondaire, taxe foncière bâtie/non bâtie ou CFE) : il faut fournir les 2 derniers avis d’imposition à ton nom, ou un certificat de la DDFP. (Une simple résidence secondaire sans 2 ans d’impôts locaux ne suffit pas.)",
+        en: "Accepted if you’ve paid local taxes in the town for at least 2 consecutive years (second-home tax, property tax, or business property tax CFE): provide your last 2 tax notices or a DDFP certificate."
+      }
+    },
+    {
+      id: "domiciliation",
+      status: "warn",
+      jumpSit: "sdf",
+      kw: "ccas cias election domicile forain gens voyage sdf sans domicile fixe carte identite",
+      chip: { fr: "🏕️ Élection domicile / CCAS", en: "🏕️ CCAS domiciliation" },
+      title: { fr: "Attestation d’élection de domicile (CCAS / organisme agréé) ou CNI", en: "Domiciliation certificate (CCAS / approved org) or ID card" },
+      desc: {
+        fr: "Acceptée pour les forains, gens du voyage et personnes sans domicile fixe : attestation d’élection de domicile (CCAS, CIAS ou organisme agréé) certifiant ton lien depuis au moins 6 mois, OU carte d’identité d’au moins 6 mois mentionnant cette adresse.",
+        en: "Accepted for fairground workers, travelers, or unhoused people: domiciliation certificate from a CCAS/CIAS or approved body showing at least a 6-month link, OR an ID card at least 6 months old showing that address."
+      }
+    },
+    {
+      id: "civil_servant",
+      status: "warn",
+      jumpSit: "resident",
+      kw: "fonctionnaire carte professionnelle attestation administration mutation residence obligatoire",
+      chip: { fr: "🪪 Carte / Attestation fonctionnaire", en: "🪪 Civil servant proof" },
+      title: { fr: "Carte professionnelle ou attestation d’administration (fonctionnaire)", en: "Civil servant ID card or administration certificate" },
+      desc: {
+        fr: "Te permet de t’inscrire sans attendre les 6 mois de résidence continue si tu es soumis·e à une résidence obligatoire dans la commune. Il faut la présenter avec une preuve que tu résides bien dans la commune.",
+        en: "Lets you register before the 6-month residence period if your civil-service post requires living in that town. Must be paired with proof that you reside in the town."
+      }
+    },
+    {
+      id: "company",
+      status: "warn",
+      jumpSit: "manager",
+      kw: "gerant associe sarl snc sas sa sci societe entreprise statuts role kbis",
+      chip: { fr: "🏢 Gérant / Associé de société", en: "🏢 Company manager / shareholder" },
+      title: { fr: "Justificatifs de gérant ou d’associé majoritaire/unique (≥ 2 ans)", en: "Company manager or majority/sole shareholder docs (≥ 2 yrs)" },
+      desc: {
+        fr: "Autorisé avec 3 pièces obligatoires si la société est inscrite au rôle des contributions directes de la commune depuis ≥ 2 ans et que tu la diriges / détiens la majorité depuis ≥ 2 ans : (1) nomination/statuts/attestation de la société selon sa forme, (2) preuve d’inscription de la société au rôle ≥ 2 ans, (3) attestation sur l’honneur de continuité ≥ 2 ans.",
+        en: "Accepted with 3 mandatory documents if your company has been on the local direct-tax roll for ≥ 2 years and you’ve been manager/majority owner for ≥ 2 years: (1) appointment/bylaws/company statement, (2) proof of company’s ≥ 2-year local tax roll entry, (3) sworn continuity statement."
+      }
+    },
+    {
+      id: "barge_mil",
+      status: "warn",
+      jumpSit: "barge",
+      kw: "marinier bateau contrat travail militaire armee stationnement mariage epoux",
+      chip: { fr: "⛵ Marinier / Militaire", en: "⛵ Bargeman / Military" },
+      title: { fr: "Justificatifs pour marinier ou militaire en stationnement", en: "Bargeman or stationed military personnel documents" },
+      desc: {
+        fr: "• Marinier : preuve d’activité (contrat, bulletin, attestation employeur) + preuve d’inscription dans une région de rattachement (+ preuve de lien familial si membre de la famille à bord). • Militaire en stationnement : preuve d’attache avec la commune (le conjoint peut s’inscrire avec preuve du mariage).",
+        en: "• Bargeman: proof of activity (contract, payslip, employer letter) + attachment region proof (+ family proof if relative on board). • Stationed military: proof of link to the town (spouse can register with marriage proof)."
+      }
+    }
+  ];
+
+  var DOC_SITUATIONS = [
+    {
+      id: "domicile",
+      label: { fr: "1.1 · J’ai mon domicile réel dans la commune", en: "1.1 · I live at my main address in the town" },
+      docs: {
+        fr: [
+          "1 justificatif de moins de 3 mois à ton nom mentionnant l’adresse dans la commune :",
+          "• Attestation ou facture d’eau, d’électricité, de gaz ou de téléphone fixe (établie par l’entreprise)",
+          "• Attestation d’assurance habitation (< 3 mois)",
+          "• Quittance de loyer non manuscrite (< 3 mois)",
+          "• Bulletin de salaire ou titre de pension (< 3 mois)",
+          "• Ou la redevance d’enlèvement des ordures ménagères la plus récente"
+        ],
+        en: [
+          "1 document under 3 months old in your name with your address in the town:",
+          "• Water, electricity, gas, or landline phone bill/certificate (from the provider)",
+          "• Home insurance certificate (< 3 months)",
+          "• Non-handwritten (printed) rent receipt (< 3 months)",
+          "• Payslip or pension statement (< 3 months)",
+          "• Or the most recent household waste collection fee"
+        ]
+      }
+    },
+    {
+      id: "resident",
+      label: { fr: "1.2 · J’y réside de façon continue depuis au moins 6 mois", en: "1.2 · I’ve lived there continuously for at least 6 months" },
+      docs: {
+        fr: [
+          "1 justificatif de moins de 3 mois à ton nom prouvant ta résidence effective et continue (≥ 6 mois) :",
+          "• Facture d’eau, d’électricité, de gaz ou de téléphone fixe",
+          "• Attestation d’assurance (< 3 mois)",
+          "• Quittance de loyer (< 3 mois)"
+        ],
+        en: [
+          "1 document under 3 months old in your name proving continuous actual residence (≥ 6 months):",
+          "• Water, electricity, gas, or landline phone bill",
+          "• Insurance certificate (< 3 months)",
+          "• Rent receipt (< 3 months)"
+        ]
+      },
+      note: {
+        fr: "⚠️ Travailler dans la commune ou occuper une résidence secondaire les week-ends/vacances ne suffit pas. Exception : si tu es fonctionnaire soumis·e à une résidence obligatoire, tu peux t’inscrire avant les 6 mois avec ta carte professionnelle / attestation de l’administration + preuve de résidence.",
+        en: "⚠️ Working in the town or staying in a holiday home on weekends doesn’t qualify. Exception: civil servants with mandatory residence can register before 6 months using their professional card / admin letter + proof of residence."
+      }
+    },
+    {
+      id: "parent_u26",
+      label: { fr: "1.3 · Logé·e chez mes parents (j’ai moins de 26 ans)", en: "1.3 · Living with my parents (under 26)" },
+      docs: {
+        fr: [
+          "Les 2 documents suivants sont obligatoires :",
+          "1. Document de moins de 3 mois prouvant le domicile réel de ton parent dans la commune (ex. facture d’eau/élec/gaz/tél. fixe au nom du parent)",
+          "2. Document prouvant le lien de filiation (copie du livret de famille ou acte de naissance avec filiation)"
+        ],
+        en: [
+          "Both documents below are required:",
+          "1. Document under 3 months old proving your parent’s real home in the town (e.g., parent’s utility/landline bill)",
+          "2. Proof of parent-child relationship (copy of family record book or birth certificate showing parentage)"
+        ]
+      }
+    },
+    {
+      id: "parent_26",
+      label: { fr: "1.3 · Logé·e chez mes parents (26 ans ou plus)", en: "1.3 · Living with my parents (26 or older)" },
+      docs: {
+        fr: [
+          "Les 3 documents suivants sont obligatoires :",
+          "1. Certificat d’hébergement établi par ton parent, datant de moins de 3 mois, attestant que tu habites chez lui",
+          "2. Document prouvant ton lien avec la commune à ton nom et à l’adresse du parent (ex. bulletin de salaire récent)",
+          "3. Copie de la carte d’identité du parent qui t’héberge"
+        ],
+        en: [
+          "All 3 documents below are required:",
+          "1. Hosting certificate written by your parent, dated < 3 months ago, confirming you live there",
+          "2. Document linking you to the town with your name at your parent’s address (e.g., recent payslip)",
+          "3. Copy of your hosting parent’s ID card"
+        ]
+      }
+    },
+    {
+      id: "other_host",
+      label: { fr: "1.3 · Logé·e chez un·e ami·e / une autre personne", en: "1.3 · Living with a friend / another person" },
+      docs: {
+        fr: [
+          "Les 3 documents suivants sont obligatoires :",
+          "1. Certificat d’hébergement établi par la personne chez qui tu habites, datant de moins de 3 mois",
+          "2. Document prouvant ton lien avec la commune à ton nom et à l’adresse de l’hébergeant (ex. bulletin de salaire récent)",
+          "3. Copie de la carte d’identité de la personne qui t’héberge"
+        ],
+        en: [
+          "All 3 documents below are required:",
+          "1. Hosting certificate written by your host, dated < 3 months ago",
+          "2. Document linking you to the town with your name at your host’s address (e.g., recent payslip)",
+          "3. Copy of your host’s ID card"
+        ]
+      }
+    },
+    {
+      id: "military",
+      label: { fr: "1.4 · Militaire en stationnement", en: "1.4 · Stationed military personnel" },
+      docs: {
+        fr: [
+          "• Preuve de ton attache avec la commune (permettant de t’inscrire dans une autre commune que celle de ton domicile/résidence)"
+        ],
+        en: [
+          "• Proof of your attachment to that town (allowing registration outside your main residence)"
+        ]
+      },
+      note: {
+        fr: "💡 Ton époux ou ton épouse peut aussi demander son inscription sur la même liste électorale en fournissant la preuve de votre mariage.",
+        en: "💡 Your spouse can also register on the same electoral roll by providing proof of marriage."
+      }
+    },
+    {
+      id: "sdf",
+      label: { fr: "1.5 · Forain, gens du voyage, sans domicile fixe (SDF)", en: "1.5 · Fairground worker, traveler, or unhoused" },
+      docs: {
+        fr: [
+          "L’un des 2 documents suivants (dans la commune de l’organisme) :",
+          "• Attestation d’élection de domicile délivrée par un CCAS, CIAS ou organisme agréé certifiant ton lien depuis au moins 6 mois",
+          "• OU ta carte d’identité ayant au moins 6 mois et indiquant l’adresse de ce CCAS, CIAS ou organisme agréé"
+        ],
+        en: [
+          "One of these 2 documents (in the municipality where the organization is located):",
+          "• Domiciliation certificate from a CCAS, CIAS, or approved body certifying a link for at least 6 months",
+          "• OR your ID card issued at least 6 months ago showing that CCAS, CIAS, or approved org address"
+        ]
+      }
+    },
+    {
+      id: "barge",
+      label: { fr: "1.6 · Marinier (ou membre de sa famille habitant à bord)", en: "1.6 · Bargeman (or family member living on board)" },
+      docs: {
+        fr: [
+          "• Preuve de l’activité de marinier (contrat de travail, attestation de l’employeur, bulletin de salaire…)",
+          "• Preuve de ton inscription dans une région de rattachement",
+          "• Si membre de la famille habitant à bord : ajoute la preuve de ton lien familial avec le marinier"
+        ],
+        en: [
+          "• Proof of bargeman activity (employment contract, employer letter, payslip…)",
+          "• Proof of registration in an attachment region",
+          "• If living on board as a family member: also provide proof of family relationship"
+        ]
+      }
+    },
+    {
+      id: "taxpayer",
+      label: { fr: "2 · Contribuable (impôts locaux depuis ≥ 2 ans)", en: "2 · Local taxpayer (≥ 2 years)" },
+      docs: {
+        fr: [
+          "Impôts concernés (au moins 2 ans, même impôt ou successifs) : taxe d’habitation sur résidence secondaire, taxe foncière (bâtie ou non bâtie), ou CFE.",
+          "Fournir l’un de ces justificatifs :",
+          "• Les 2 derniers avis d’imposition où ton nom apparaît",
+          "• OU un certificat de la DDFP (Direction départementale des finances publiques) à ton nom"
+        ],
+        en: [
+          "Eligible taxes (for ≥ 2 years): second-home tax, property tax (built or unbuilt), or business property tax (CFE).",
+          "Provide either:",
+          "• Your last 2 tax notices showing your name",
+          "• OR a DDFP certificate showing your name"
+        ]
+      },
+      note: {
+        fr: "💡 Une fois inscrit·e, ton époux ou ton épouse peut aussi demander son inscription sur la même liste électorale.",
+        en: "💡 Once you’re registered, your spouse can also apply to register on the same town’s roll."
+      }
+    },
+    {
+      id: "manager",
+      label: { fr: "3.1 · Gérant·e d’une société (depuis ≥ 2 ans)", en: "3.1 · Company manager (≥ 2 years)" },
+      docs: {
+        fr: [
+          "Les 3 documents suivants (société inscrite au rôle des contributions directes depuis ≥ 2 ans) :",
+          "1. Décision de nomination (ou extrait), copie sur registre d’AG, ou statuts de la société",
+          "2. Document prouvant l’inscription de la société au rôle des contributions de la commune depuis ≥ 2 ans",
+          "3. Attestation sur l’honneur de la continuité de ta fonction de gérant·e depuis ≥ 2 ans"
+        ],
+        en: [
+          "All 3 documents (company on the town’s direct-tax roll for ≥ 2 years):",
+          "1. Appointment decision (or extract), general meeting minutes copy, or company bylaws",
+          "2. Proof of the company’s entry on the town’s tax roll for ≥ 2 years",
+          "3. Sworn statement confirming continuous service as manager for ≥ 2 years"
+        ]
+      }
+    },
+    {
+      id: "assoc_sarl",
+      label: { fr: "3.2 · Associé·e majoritaire/unique (SARL, SNC, SCS, société civile)", en: "3.2 · Majority/sole partner (SARL, SNC, SCS, civil company)" },
+      docs: {
+        fr: [
+          "Les 3 documents suivants (société au rôle depuis ≥ 2 ans) :",
+          "1. Copie des statuts constitutifs, des statuts mis à jour ou de l’acte de cession de parts",
+          "2. Document prouvant l’inscription de la société au rôle des contributions de la commune depuis ≥ 2 ans",
+          "3. Attestation sur l’honneur de ta qualité d’associé·e majoritaire ou unique depuis ≥ 2 ans"
+        ],
+        en: [
+          "All 3 documents (company on local tax roll for ≥ 2 years):",
+          "1. Copy of founding bylaws, updated bylaws, or share transfer deed",
+          "2. Proof of the company’s entry on the town’s tax roll for ≥ 2 years",
+          "3. Sworn statement confirming majority/sole partner status for ≥ 2 years"
+        ]
+      }
+    },
+    {
+      id: "assoc_sa",
+      label: { fr: "3.3 · Associé·e majoritaire/unique (SA, SCA ou SAS)", en: "3.3 · Majority/sole shareholder (SA, SCA, or SAS)" },
+      docs: {
+        fr: [
+          "Les 3 documents suivants (société au rôle depuis ≥ 2 ans) :",
+          "1. Attestation délivrée par la société dont tu détiens des parts/actions ou que tu diriges",
+          "2. Document prouvant l’inscription de la société au rôle de la commune depuis ≥ 2 ans",
+          "3. Attestation sur l’honneur de ta qualité d’associé·e majoritaire ou unique depuis ≥ 2 ans"
+        ],
+        en: [
+          "All 3 documents (company on local tax roll for ≥ 2 years):",
+          "1. Certificate issued by the company in which you hold shares or act as executive",
+          "2. Proof of the company’s entry on the town’s tax roll for ≥ 2 years",
+          "3. Sworn statement confirming majority/sole shareholder status for ≥ 2 years"
+        ]
+      }
+    }
+  ];
+
+  var CIV = [
+    { fr: "À partir de quel âge on peut voter en France ?", en: "How old do you have to be to vote in France?", o: ["16 ans", "18 ans", "21 ans"], oEn: ["16", "18", "21"], a: 1 },
+    { fr: "C’est quand le dernier jour pour s’inscrire pour 2027 ?", en: "When’s the last day to sign up to vote for 2027?", o: ["12 mars 2027", "18 avril 2027", "2 mai 2027"], oEn: ["12 March 2027", "18 April 2027", "2 May 2027"], a: 0 },
+    { fr: "Quel jour a lieu le 1er tour ?", en: "When is the 1st round?", o: ["11 avril 2027", "18 avril 2027", "2 mai 2027"], oEn: ["11 April 2027", "18 April 2027", "2 May 2027"], a: 1 },
+    { fr: "Combien de signatures d’élus faut-il pour se présenter ?", en: "How many elected-official signatures does a candidate need?", o: ["100", "500", "1 000"], oEn: ["100", "500", "1,000"], a: 1 },
+    { fr: "Quel est le record de candidats au 1er tour (en 2002) ?", en: "What’s the record number of 1st-round candidates (2002)?", o: ["12", "16", "25"], oEn: ["12", "16", "25"], a: 1 }
+  ];
+
+  var C = [
+    ["Nathalie Arthaud","Lutte ouvrière","a"],
+    ["Raphaël Glucksmann","Place publique","a"],
+    ["Marine Le Pen","Rassemblement national","a",{fr:"Attend la décision de la Cour de cassation sur son recours",en:"Waiting on the Court of Cassation’s ruling on her appeal"}],
+    ["Jean-Luc Mélenchon","La France insoumise","a"],
+    ["Fabien Roussel","Parti communiste français","a"],
+    ["Dominique de Villepin","La France humaniste","a"],
+    ["Éric Zemmour","Reconquête","a"],
+    ["Gabriel Attal","Renaissance","b"],
+    ["David Lisnard","Nouvelle Énergie","b"],
+    ["Édouard Philippe","Horizons","b"],
+    ["Bruno Retailleau","Les Républicains","b"],
+    ["François Ruffin","Debout !","c",{fr:"Se retirerait si une solution commune se dégage face à Marine Le Pen",en:"Says he’d step aside if a joint way emerges to beat Marine Le Pen"}],
+    ["Marine Tondelier","Les Écologistes","c",{fr:"Vote des militants prévu le 13 décembre",en:"Party members’ vote set for 13 December"}],
+    ["François Asselineau","Union populaire républicaine","d"],
+    ["Nicolas Dupont-Aignan","Debout la France","d"],
+    ["Anasse Kazib","Révolution permanente","d"],
+    ["Selma Labib","NPA-Révolutionnaires","d"],
+    ["Francis Lalanne","France Libre","d"],
+    ["Jean Lassalle","Résistons","d"],
+    ["Mira Markovic","Parti animaliste","d"],
+    ["Florian Philippot","Les Patriotes","d"],
+    ["Natacha Polony","Société civile (journaliste)","d"],
+    ["Teddy Riner","Société civile (judoka)","d"],
+    ["Delphine Batho","Génération écologie","e"],
+    ["Olivier Becht","Apparenté Ensemble pour la République","e"],
+    ["Xavier Bertrand","Les Républicains","e",{fr:"Décision attendue d’ici fin d’année",en:"Should decide by the end of the year"}],
+    ["Karim Bouamrane","Parti socialiste","e"],
+    ["Elisabeth Borne","Ensemble pour la République","e"],
+    ["Thierry Breton","Ancien commissaire européen","e"],
+    ["François Hollande","Parti socialiste","e",{fr:"Attend janvier",en:"Waiting until January"}],
+    ["Bruno Le Maire","Ancien ministre","e"],
+    ["Christine Lagarde","Banque centrale européenne","e"],
+    ["Matthieu Pigasse","Homme d’affaires","e"],
+    ["Gilles Platret","Ex-Les Républicains","e"]
+  ];
+
+  var G = {
+    fr: {
+      a: "Ils y vont, avec leur camp",
+      b: "Centre et droite (ils doivent encore choisir qui y va)",
+      c: "Ils y vont, sous conditions",
+      d: "D’autres personnes qui veulent se présenter",
+      e: "Ils n’ont pas encore décidé"
+    },
+    en: {
+      a: "Running, backed by their camp",
+      b: "Centre & right (still deciding on one person)",
+      c: "Running, with a few conditions",
+      d: "Other people who say they’re running",
+      e: "Haven’t decided yet"
+    }
+  };
+
+  var OTH = "Clara Egger, Antoine Mikolajczak, Juan Branco, Augustin Billetdoux, Joël Chevé, Christian Collovati, Sylvain Durif, Jean-François Legendre, Benoît Mathieu, Manolo Mlekuz, Erwan Rohou";
+
+  /* Calendar events (all-day, reminders encoded as iCalendar VALARM triggers relative to 00:00 that day) */
+  var EVENTS = [
+    {
+      key: "inscription",
+      start: "20270312", end: "20270313",
+      startDash: "2027-03-12", endDash: "2027-03-13",
+      urgent: true,
+      url: "https://www.service-public.gouv.fr",
+      alarms: ["-P6DT15H", "-PT15H"],
+      title: {
+        fr: "Dernier jour pour s’inscrire sur les listes électorales",
+        en: "Last day to register to vote (France)"
+      },
+      when: {
+        fr: "Vendredi 12 mars 2027",
+        en: "Friday 12 March 2027"
+      },
+      warn: {
+        fr: "⚠️ En ligne, la date limite peut tomber quelques jours plus tôt : vérifie sur service-public.gouv.fr.",
+        en: "⚠️ Online registration may close a few days earlier — check service-public.gouv.fr."
+      },
+      remind: {
+        fr: "On te prévient 1 semaine avant, puis la veille à 9h.",
+        en: "You’ll get a heads-up 1 week before, then at 9 am the day before."
+      },
+      desc: {
+        fr: "Dernier jour pour s’inscrire sur les listes électorales pour la présidentielle 2027. Vérifie ou fais ton inscription sur service-public.gouv.fr (en ligne, la limite peut tomber quelques jours plus tôt). 1er tour : dimanche 18 avril 2027 · 2e tour : dimanche 2 mai 2027.",
+        en: "Last day to register on the electoral rolls for the 2027 French presidential election. Check or register on service-public.gouv.fr (online registration may close a few days earlier). 1st round: Sunday 18 April 2027 · 2nd round: Sunday 2 May 2027."
+      }
+    },
+    {
+      key: "tour1",
+      start: "20270418", end: "20270419",
+      startDash: "2027-04-18", endDash: "2027-04-19",
+      url: "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles",
+      alarms: ["-PT15H", "PT9H"],
+      title: {
+        fr: "Présidentielle 2027 · 1er tour : je vote !",
+        en: "French presidential election · 1st round: go vote!"
+      },
+      when: {
+        fr: "Dimanche 18 avril 2027 · bureaux ouverts de 8h à 19h (20h dans certaines grandes villes)",
+        en: "Sunday 18 April 2027 · polls open 8 am–7 pm (8 pm in some big cities)"
+      },
+      remind: {
+        fr: "On te prévient la veille à 9h, puis le jour J à 9h.",
+        en: "You’ll get a heads-up at 9 am the day before, then 9 am on the day."
+      },
+      desc: {
+        fr: "Jour de vote ! Bureaux ouverts de 8h à 19h (jusqu’à 20h dans certaines grandes villes). Pense à ta pièce d’identité (et ta carte électorale si tu l’as). Pas dispo ? Fais une procuration sur maprocuration.gouv.fr.",
+        en: "Voting day! Polls open 8 am–7 pm (until 8 pm in some big cities). Bring your photo ID (and voter card if you have it). Away that day? Set up a proxy on maprocuration.gouv.fr."
+      }
+    },
+    {
+      key: "tour2",
+      start: "20270502", end: "20270503",
+      startDash: "2027-05-02", endDash: "2027-05-03",
+      url: "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles",
+      alarms: ["-PT15H", "PT9H"],
+      title: {
+        fr: "Présidentielle 2027 · 2e tour : je vote !",
+        en: "French presidential election · 2nd round: go vote!"
+      },
+      when: {
+        fr: "Dimanche 2 mai 2027 · bureaux ouverts de 8h à 19h (20h dans certaines grandes villes)",
+        en: "Sunday 2 May 2027 · polls open 8 am–7 pm (8 pm in some big cities)"
+      },
+      remind: {
+        fr: "On te prévient la veille à 9h, puis le jour J à 9h.",
+        en: "You’ll get a heads-up at 9 am the day before, then 9 am on the day."
+      },
+      desc: {
+        fr: "Second tour ! Bureaux ouverts de 8h à 19h (jusqu’à 20h dans certaines grandes villes). Pense à ta pièce d’identité (et ta carte électorale si tu l’as). Pas dispo ? Fais une procuration sur maprocuration.gouv.fr.",
+        en: "Second round! Polls open 8 am–7 pm (until 8 pm in some big cities). Bring your photo ID (and voter card if you have it). Away that day? Set up a proxy on maprocuration.gouv.fr."
+      }
+    }
+  ];
+
+  var PROGRAMS = {
+    "Nathalie Arthaud": {
+      wiki: "Nathalie_Arthaud",
+      tags: { fr: ["Salaires", "Emploi", "Travailleurs"], en: ["Wages", "Jobs", "Workers"] },
+      points: {
+        fr: [
+          "Interdire les licenciements et partager le travail entre tous.",
+          "Augmenter les salaires et les retraites pour suivre les prix.",
+          "Placer les grandes entreprises sous le contrôle des travailleurs."
+        ],
+        en: [
+          "Ban layoffs and share work across everyone.",
+          "Raise wages and pensions to keep up with prices.",
+          "Put major companies under worker control."
+        ]
+      }
+    },
+    "Raphaël Glucksmann": {
+      wiki: "Raphaël_Glucksmann",
+      tags: { fr: ["Écologie", "Services publics", "Europe"], en: ["Climate", "Public services", "Europe"] },
+      points: {
+        fr: [
+          "Accélérer la transition écologique et réindustrialiser vert en France.",
+          "Renforcer l’hôpital public, l’école et les services du quotidien.",
+          "Mieux encadrer la finance et défendre une Europe plus unie et plus forte."
+        ],
+        en: [
+          "Speed up the green transition and bring back clean industry.",
+          "Strengthen public hospitals, schools, and everyday public services.",
+          "Put tighter rules on finance and back a stronger European Union."
+        ]
+      }
+    },
+    "Marine Le Pen": {
+      wiki: "Marine_Le_Pen",
+      tags: { fr: ["Frontières", "Pouvoir d’achat", "Souveraineté"], en: ["Borders", "Living costs", "Sovereignty"] },
+      points: {
+        fr: [
+          "Contrôler strictement les frontières et réduire fortement l’immigration.",
+          "Donner la priorité nationale pour les aides sociales et le logement.",
+          "Baisser les taxes sur l’énergie et les carburants pour le pouvoir d’achat."
+        ],
+        en: [
+          "Tighten border controls and sharply cut immigration.",
+          "Give French citizens priority for welfare and public housing.",
+          "Cut taxes on energy and fuel to lower everyday bills."
+        ]
+      }
+    },
+    "Jean-Luc Mélenchon": {
+      wiki: "Jean-Luc_Mélenchon",
+      tags: { fr: ["Retraite 60 ans", "Écologie", "VIe République"], en: ["Retire at 60", "Climate", "6th Republic"] },
+      points: {
+        fr: [
+          "Revenir à la retraite à 60 ans et bloquer les prix des produits de base.",
+          "Lancer une grande planification écologique pilotée par l’État.",
+          "Passer à une VIe République avec plus de pouvoir direct pour les citoyens."
+        ],
+        en: [
+          "Bring back retirement at 60 and cap prices on basic goods.",
+          "Launch state-led ecological planning.",
+          "Move to a 6th Republic with more direct citizen power."
+        ]
+      }
+    },
+    "Fabien Roussel": {
+      wiki: "Fabien_Roussel",
+      tags: { fr: ["Travail", "Nucléaire", "Industrie"], en: ["Work", "Nuclear", "Industry"] },
+      points: {
+        fr: [
+          "Relancer l’industrie en France et augmenter les salaires.",
+          "Miser sur le nucléaire pour garder une énergie indépendante et abordable.",
+          "Recruter et investir dans les hôpitaux et les services publics de proximité."
+        ],
+        en: [
+          "Revive French manufacturing and raise wages.",
+          "Back nuclear power for affordable energy independence.",
+          "Hire and invest in local hospitals and public services."
+        ]
+      }
+    },
+    "Dominique de Villepin": {
+      wiki: "Dominique_de_Villepin",
+      tags: { fr: ["Cohésion", "Diplomatie", "Europe"], en: ["Unity", "Foreign policy", "Europe"] },
+      points: {
+        fr: [
+          "Refonder le modèle social et renforcer la cohésion républicaine.",
+          "Relancer une diplomatie française indépendante sur la scène internationale.",
+          "Construire une Europe plus autonome sur la défense et l’économie."
+        ],
+        en: [
+          "Rebuild the social safety net and national unity.",
+          "Revive an independent French voice in world affairs.",
+          "Build a more self-reliant Europe on defense and the economy."
+        ]
+      }
+    },
+    "Éric Zemmour": {
+      wiki: "Éric_Zemmour",
+      tags: { fr: ["Immigration", "Impôts", "Identité"], en: ["Immigration", "Taxes", "Identity"] },
+      points: {
+        fr: [
+          "Freiner fortement l’immigration (fin du droit du sol et du regroupement familial).",
+          "Baisser massivement les impôts et les charges pour libérer les entreprises.",
+          "Sortir du marché européen de l’électricité et défendre l’identité culturelle."
+        ],
+        en: [
+          "Sharply curb immigration (end birthright citizenship and family reunification).",
+          "Make big tax and payroll cuts for businesses.",
+          "Leave the EU electricity market and defend French cultural identity."
+        ]
+      }
+    },
+    "Gabriel Attal": {
+      wiki: "Gabriel_Attal",
+      tags: { fr: ["École", "Budget", "Défense"], en: ["Schools", "Budget", "Defense"] },
+      points: {
+        fr: [
+          "Recentrer les investissements de l’État sur l’école, la défense et l’écologie.",
+          "Tenir un cap budgétaire strict pour réduire la dette publique.",
+          "Renforcer l’autorité à l’école et adapter les formations aux nouveaux métiers."
+        ],
+        en: [
+          "Focus state spending on schools, defense, and the environment.",
+          "Stick to a strict budget plan to bring down public debt.",
+          "Strengthen school authority and adapt training for future jobs."
+        ]
+      }
+    },
+    "David Lisnard": {
+      wiki: "David_Lisnard",
+      tags: { fr: ["Maires", "Entreprises", "Sécurité"], en: ["Local power", "Business", "Security"] },
+      points: {
+        fr: [
+          "Donner beaucoup plus de liberté aux maires et aux territoires.",
+          "Baisser les dépenses publiques, les impôts et les normes pour les entreprises.",
+          "Renforcer la sécurité, la police municipale et la fermeté de la justice."
+        ],
+        en: [
+          "Give far more freedom to mayors and local towns.",
+          "Cut public spending, taxes, and red tape for businesses.",
+          "Boost local policing, public safety, and tougher sentencing."
+        ]
+      }
+    },
+    "Édouard Philippe": {
+      wiki: "Édouard_Philippe",
+      tags: { fr: ["Réforme État", "Retraites", "Nucléaire"], en: ["State reform", "Pensions", "Nuclear"] },
+      points: {
+        fr: [
+          "Réformer l’État et freiner les dépenses plutôt qu’augmenter les impôts.",
+          "Adapter le travail et les retraites pour équilibrer le modèle social.",
+          "Investir dans le nucléaire, la défense et être plus ferme sur la sécurité."
+        ],
+        en: [
+          "Reform the state and curb spending instead of raising taxes.",
+          "Adapt work and pensions to keep the social model sustainable.",
+          "Invest in nuclear power, defense, and firmer security."
+        ]
+      }
+    },
+    "Bruno Retailleau": {
+      wiki: "Bruno_Retailleau",
+      tags: { fr: ["Sécurité", "Immigration", "Travail"], en: ["Security", "Immigration", "Work"] },
+      points: {
+        fr: [
+          "Durcir les règles sur l’immigration et faire primer la loi nationale.",
+          "Appliquer une tolérance zéro sur la sécurité et soutenir les forces de l’ordre.",
+          "Baisser les charges sur le travail et alléger les normes pour entreprises et agriculteurs."
+        ],
+        en: [
+          "Tighten immigration rules and put national law first.",
+          "Zero-tolerance policing and stronger backing for law enforcement.",
+          "Cut payroll charges and ease rules on businesses and farmers."
+        ]
+      }
+    },
+    "François Ruffin": {
+      wiki: "François_Ruffin",
+      tags: { fr: ["Salaires", "Services publics", "RIC"], en: ["Wages", "Public services", "Referendums"] },
+      points: {
+        fr: [
+          "Augmenter les salaires et mieux payer les métiers essentiels (soignants, profs…).",
+          "Taxer davantage les superprofits et hauts patrimoines pour l’hôpital et l’école.",
+          "Donner plus de voix aux citoyens (RIC) et aux salariés dans les entreprises."
+        ],
+        en: [
+          "Raise wages and better pay frontline workers (nurses, teachers…).",
+          "Tax windfall profits and big fortunes to fund hospitals and schools.",
+          "Give more say to citizens (referendums) and workers inside companies."
+        ]
+      }
+    },
+    "Marine Tondelier": {
+      wiki: "Marine_Tondelier",
+      tags: { fr: ["Écologie", "Institutions", "Social"], en: ["Climate", "Institutions", "Social"] },
+      points: {
+        fr: [
+          "Sortir des énergies fossiles et investir dans les renouvelables et l’isolation.",
+          "Réformer les institutions : mandat unique de 7 ans, proportionnelle et RIC.",
+          "Investir dans l’hôpital public, l’école et le partage du temps de travail."
+        ],
+        en: [
+          "Phase out fossil fuels and invest in renewables and home insulation.",
+          "Reform institutions: single 7-year term, proportional voting, and citizen referendums.",
+          "Invest in public hospitals, schools, and sharing work time."
+        ]
+      }
+    }
+  };
+
+  var tab = 0;
+  var candQuery = "";
+  var candFilter = "all";
+  var activeQuizMode = null;
+  var PORTRAIT_CACHE = {};
+  var openPrograms = {};
+  var compareList = [];
+  var displayedXP = S.xp;
+  var xpAnimFrame = null;
+  var modalState = null;
+  var flowState = {
+    intent: null, // "check" | "signup"
+    method: null, // "paper" | "online"
+    step: 0,      // 0..3
+    err: "",
+    busy: false,
+    generated: false,
+    pdfBytes: null,
+    pdfName: "cerfa_12669_rempli.pdf"
+  };
+  var docState = {
+    mode: "doc", // "doc" | "sit"
+    query: "",
+    selectedId: "utilities",
+    sitId: "domicile",
+    recent: true,
+    ownName: true
+  };
+  var cerfa = {
+    sexe: "",
+    nomNaissance: "",
+    nomUsage: "",
+    prenoms: "",
+    jour: "",
+    mois: "",
+    annee: "",
+    communeNaissance: "",
+    depNaissance: "",
+    paysNaissance: "FRANCE",
+    communeInscription: "",
+    depInscription: "",
+    motif: "",
+    precedentLieu: "",
+    autreMotif: "",
+    numDom: "",
+    extDom: "",
+    voieDom: "",
+    comp1Dom: "",
+    comp2Dom: "",
+    lieuDitDom: "",
+    cpDom: "",
+    communeDom: "",
+    paysDom: "FRANCE",
+    tel: "",
+    email: "",
+    hasContactAddr: false,
+    numCon: "",
+    extCon: "",
+    voieCon: "",
+    comp1Con: "",
+    comp2Con: "",
+    lieuDitCon: "",
+    cpCon: "",
+    communeCon: "",
+    paysCon: "FRANCE"
+  };
+
+  var ICONS = {
+    ext:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    calPlus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13.5" x2="12" y2="18.5"/><line x1="9.5" y1="16" x2="14.5" y2="16"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    userSearch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h4"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.8-1.8"/></svg>'
+  };
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  /* Toast notifications */
+  function showToast(msg, kind) {
+    var stack = document.getElementById("toast-stack");
+    var t = el("div", "toast" + (kind ? " " + kind : ""), msg);
+    stack.appendChild(t);
+    setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 2550);
+  }
+
+  /* Subtle tricolor confetti celebration */
+  function burstConfetti() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var canvas = document.getElementById("fx-canvas");
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var w = canvas.width = window.innerWidth;
+    var h = canvas.height = window.innerHeight;
+    var colors = ["#000091", "#FFFFFF", "#E1000F", "#D49B2A"];
+    var parts = [];
+    for (var i = 0; i < 65; i++) {
+      var angle = (Math.random() * Math.PI) - Math.PI;
+      var speed = 4 + Math.random() * 8;
+      parts.push({
+        x: w * (0.25 + Math.random() * 0.5),
+        y: h * 0.28,
+        vx: Math.cos(angle) * speed * (Math.random() < 0.5 ? -1 : 1),
+        vy: -5 - Math.random() * 7,
+        size: 5 + Math.random() * 5,
+        rot: Math.random() * 6,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[i % colors.length],
+        alpha: 1
+      });
+    }
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      var alive = false;
+      parts.forEach(function(p) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vrot;
+        p.alpha -= 0.014;
+        if (p.alpha > 0 && p.y < h + 20) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      });
+      if (alive) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* Smooth XP counter animation */
+  function animateXPTo(target) {
+    if (xpAnimFrame) cancelAnimationFrame(xpAnimFrame);
+    var start = displayedXP;
+    var diff = target - start;
+    if (diff === 0) {
+      document.getElementById("xp-val").textContent = target + " XP";
+      return;
+    }
+    var t0 = performance.now();
+    var dur = 420;
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      displayedXP = Math.round(start + diff * eased);
+      document.getElementById("xp-val").textContent = displayedXP + " XP";
+      if (p < 1) xpAnimFrame = requestAnimationFrame(step);
+    }
+    xpAnimFrame = requestAnimationFrame(step);
+  }
+
+  function lvl() {
+    var l = 0;
+    LV.forEach(function(v, i) { if (S.xp >= v) l = i; });
+    return l;
+  }
+
+  function addXP(delta, toastText) {
+    var before = lvl();
+    S.xp = Math.max(0, S.xp + delta);
+    save();
+    renderHero();
+    var after = lvl();
+    if (after > before) {
+      var box = document.getElementById("status-box");
+      box.classList.remove("pop");
+      void box.offsetWidth;
+      box.classList.add("pop");
+      showToast(UI[L].levelUpToast.replace("{name}", UI[L].lv[after]), "lvl");
+      burstConfetti();
+    } else if (delta > 0 && toastText) {
+      showToast(toastText, "ok");
+    }
+  }
+
+  /* Live countdown formatting */
+  function formatCountdown(iso, isLive) {
+    var u = UI[L];
+    var now = new Date();
+    var target = new Date(iso);
+    var ms = target - now;
+    if (ms <= 0) return u.passed;
+    var days = Math.floor(ms / 86400000);
+    if (!isLive) {
+      return days === 0 ? u.today : u.daysFmt.replace("{d}", days);
+    }
+    var hrs = Math.floor((ms % 86400000) / 3600000);
+    var mins = Math.floor((ms % 3600000) / 60000);
+    var secs = Math.floor((ms % 60000) / 1000);
+    var pad = function(n) { return n < 10 ? "0" + n : String(n); };
+    var dUnit = L === "fr" ? "j" : "d";
+    return days + dUnit + " " + pad(hrs) + "h " + pad(mins) + "m " + pad(secs) + "s";
+  }
+
+  function updateCountdowns() {
+    var u = UI[L];
+    u.dates.forEach(function(d, i) {
+      var badge = document.getElementById("cd-badge-" + i);
+      if (badge) badge.textContent = formatCountdown(d.iso, !!d.live);
+    });
+    updateModalCountdown();
+  }
+
+  function countdownParts(iso) {
+    var ms = Math.max(0, new Date(iso) - new Date());
+    return {
+      d: Math.floor(ms / 86400000),
+      h: Math.floor((ms % 86400000) / 3600000),
+      m: Math.floor((ms % 3600000) / 60000),
+      s: Math.floor((ms % 60000) / 1000)
+    };
+  }
+
+  function updateModalCountdown() {
+    if (!modalState) return;
+    var p = countdownParts(UI[L].dates[modalState.idx].iso);
+    var pad = function(n) { return n < 10 ? "0" + n : String(n); };
+    var vals = [String(p.d), pad(p.h), pad(p.m), pad(p.s)];
+    for (var i = 0; i < 4; i++) {
+      var node = document.getElementById("mcd-" + i);
+      if (node) node.textContent = vals[i];
+    }
+  }
+
+  /* ---------- Calendar export (.ics / Google / Outlook) ---------- */
+  function icsEscape(s) {
+    return String(s)
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r?\n/g, "\\n");
+  }
+
+  function byteLen(ch) {
+    if (window.TextEncoder) return new TextEncoder().encode(ch).length;
+    return unescape(encodeURIComponent(ch)).length;
+  }
+
+  // RFC 5545: lines longer than 75 octets must be folded
+  function foldLine(line) {
+    var out = "", count = 0;
+    Array.from(line).forEach(function(ch) {
+      var b = byteLen(ch);
+      if (count + b > 73) {
+        out += "\r\n ";
+        count = 1;
+      }
+      out += ch;
+      count += b;
+    });
+    return out;
+  }
+
+  function buildICS(list) {
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Je vote//Presidentielle 2027//FR",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:" + icsEscape(UI[L].calName)
+    ];
+    list.forEach(function(ev) {
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:jevote-2027-" + ev.key + "@jevote.local",
+        "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + ev.start,
+        "DTEND;VALUE=DATE:" + ev.end,
+        "SUMMARY:" + icsEscape(ev.title[L]),
+        "DESCRIPTION:" + icsEscape(ev.desc[L] + "\n\n" + ev.url),
+        "URL:" + ev.url,
+        "TRANSP:TRANSPARENT"
+      );
+      ev.alarms.forEach(function(trigger) {
+        lines.push(
+          "BEGIN:VALARM",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:" + icsEscape(ev.title[L]),
+          "TRIGGER:" + trigger,
+          "END:VALARM"
+        );
+      });
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.map(foldLine).join("\r\n") + "\r\n";
+  }
+
+  function downloadICS(list, filename) {
+    var blob = new Blob([buildICS(list)], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 1500);
+  }
+
+  function googleCalUrl(ev) {
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(ev.title[L]) +
+      "&dates=" + ev.start + "/" + ev.end +
+      "&details=" + encodeURIComponent(ev.desc[L] + "\n\n" + ev.url) +
+      "&ctz=Europe/Paris";
+  }
+
+  function outlookCalUrl(ev) {
+    return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true" +
+      "&startdt=" + ev.startDash +
+      "&enddt=" + ev.endDash +
+      "&subject=" + encodeURIComponent(ev.title[L]) +
+      "&body=" + encodeURIComponent(ev.desc[L] + "\n\n" + ev.url);
+  }
+
+  function afterReminders() {
+    if (S.done.rem0 && !S.done.remXp) {
+      S.done.remXp = 1;
+      addXP(15);
+    } else if (S.done.rem1 && S.done.rem2 && !S.done.remAllXp) {
+      S.done.remAllXp = 1;
+      addXP(15);
+    }
+    save();
+    renderHero();
+    renderProcedure();
+    updateTabSlider();
+  }
+
+  function markReminder(idx) {
+    S.done["rem" + idx] = 1;
+    showToast(UI[L].remAdded, "ok");
+    afterReminders();
+  }
+
+  function addAllReminders() {
+    downloadICS(EVENTS, "je-vote-2027-dates.ics");
+    S.done.rem0 = S.done.rem1 = S.done.rem2 = 1;
+    showToast(UI[L].remAllAdded, "ok");
+    afterReminders();
+  }
+
+  function openReminder(idx) {
+    closeReminder(true);
+    var u = UI[L], ev = EVENTS[idx];
+    var back = el("div", "modal-backdrop");
+    var m = el("div", "modal" + (ev.urgent ? " urgent" : ""));
+    m.setAttribute("role", "dialog");
+    m.setAttribute("aria-modal", "true");
+    m.setAttribute("aria-labelledby", "modal-title");
+
+    var closeBtn = el("button", "modal-close", "×");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", u.remClose);
+    closeBtn.onclick = function() { closeReminder(); };
+    m.appendChild(closeBtn);
+
+    m.appendChild(el("div", "modal-kicker", u.remKicker));
+    var h = el("h3", null, ev.title[L]);
+    h.id = "modal-title";
+    m.appendChild(h);
+    m.appendChild(el("p", "modal-when", ev.when[L]));
+
+    var tiles = el("div", "cd-tiles");
+    u.remUnits.forEach(function(unit, i) {
+      var t = el("div", "cd-tile");
+      var num = el("span", "cd-num", "–");
+      num.id = "mcd-" + i;
+      t.appendChild(num);
+      t.appendChild(el("span", "cd-unit", unit));
+      tiles.appendChild(t);
+    });
+    m.appendChild(tiles);
+
+    m.appendChild(el("div", "modal-remind", "⏰ " + ev.remind[L]));
+    if (ev.warn) m.appendChild(el("p", "modal-warn", ev.warn[L]));
+
+    function finish() {
+      markReminder(idx);
+      setTimeout(function() { closeReminder(); }, 250);
+    }
+
+    function makeOpt(tag, icoText, icoColor, title, sub) {
+      var o = el(tag, "cal-opt");
+      var ico = el("span", "cal-ico", icoText);
+      if (icoColor) ico.style.color = icoColor;
+      o.appendChild(ico);
+      var txt = el("span");
+      txt.appendChild(document.createTextNode(title));
+      txt.appendChild(el("small", null, sub));
+      o.appendChild(txt);
+      o.appendChild(el("span", "cal-arrow", "→"));
+      return o;
+    }
+
+    var opts = el("div", "cal-options");
+
+    var g = makeOpt("a", "G", "#4285F4", u.remGoogle, u.remGoogleSub);
+    g.href = googleCalUrl(ev);
+    g.target = "_blank";
+    g.rel = "noopener noreferrer";
+    g.onclick = finish;
+    opts.appendChild(g);
+
+    var o = makeOpt("a", "O", "#0A64C9", u.remOutlook, u.remOutlookSub);
+    o.href = outlookCalUrl(ev);
+    o.target = "_blank";
+    o.rel = "noopener noreferrer";
+    o.onclick = finish;
+    opts.appendChild(o);
+
+    var ics = makeOpt("button", "📥", null, u.remIcs, u.remIcsSub);
+    ics.type = "button";
+    ics.onclick = function() {
+      downloadICS([ev], "je-vote-2027-" + ev.key + ".ics");
+      finish();
+    };
+    opts.appendChild(ics);
+    m.appendChild(opts);
+
+    var foot = el("div", "modal-foot");
+    foot.appendChild(el("span", null, u.remFootTxt));
+    var allBtn = el("button", "link-btn", u.remAllBtn);
+    allBtn.type = "button";
+    allBtn.onclick = function() {
+      addAllReminders();
+      setTimeout(function() { closeReminder(); }, 250);
+    };
+    foot.appendChild(allBtn);
+    m.appendChild(foot);
+
+    back.appendChild(m);
+    back.addEventListener("click", function(e) {
+      if (e.target === back) closeReminder();
+    });
+
+    document.body.appendChild(back);
+    document.body.style.overflow = "hidden";
+    modalState = { idx: idx, node: back, lastFocus: document.activeElement };
+    updateModalCountdown();
+    g.focus();
+  }
+
+  function closeReminder(immediate) {
+    if (!modalState) return;
+    var node = modalState.node;
+    var lastFocus = modalState.lastFocus;
+    modalState = null;
+    document.body.style.overflow = "";
+    if (immediate) {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    } else {
+      node.classList.add("closing");
+      setTimeout(function() {
+        if (node.parentNode) node.parentNode.removeChild(node);
+      }, 180);
+    }
+    if (lastFocus && document.contains(lastFocus) && lastFocus.focus) lastFocus.focus();
+  }
+
+  function renderHeader() {
+    var u = UI[L];
+    document.title = u.pageTitle;
+    document.getElementById("brand-title").textContent = u.brandTitle;
+    document.getElementById("brand-sub").textContent = u.sub;
+    var logoBtn = document.getElementById("brand-logo");
+    if (logoBtn) {
+      logoBtn.title = u.logoTip;
+      logoBtn.setAttribute("aria-label", u.logoTip);
+    }
+    document.getElementById("btn-fr").classList.toggle("active", L === "fr");
+    document.getElementById("btn-en").classList.toggle("active", L === "en");
+  }
+
+  function renderHero() {
+    var u = UI[L], l = lvl();
+    document.getElementById("hero-kicker").textContent = u.kicker;
+    document.getElementById("hero-h1").textContent = u.h1;
+    document.getElementById("hero-desc").textContent = u.desc;
+
+    document.getElementById("lvl-num").textContent = u.lvLabel + " " + (l + 1) + " / " + LV.length;
+    document.getElementById("lvl-name").textContent = u.lv[l];
+    animateXPTo(S.xp);
+
+    var lo = LV[l], hi = LV[l + 1];
+    var pct = hi ? Math.min(1, Math.max(0, (S.xp - lo) / (hi - lo))) : 1;
+    var circ = 2 * Math.PI * 27;
+    document.getElementById("ring-fg").style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+    document.getElementById("lvl-next").textContent = hi ? u.nx.replace("{n}", hi - S.xp) : u.max;
+
+    var strip = document.getElementById("dates-strip");
+    strip.innerHTML = "";
+    u.dates.forEach(function(d, i) {
+      var added = !!S.done["rem" + i];
+      var pill = el("button", "date-pill" + (d.urgent ? " urgent" : "") + (added ? " added" : ""));
+      pill.type = "button";
+      pill.setAttribute("aria-haspopup", "dialog");
+      pill.setAttribute("aria-label", d.label + " · " + d.val + " — " + u.remAria);
+
+      var top = el("span", "date-pill-top");
+      top.appendChild(el("span", "date-pill-label", d.label));
+      var bell = el("span", "date-pill-bell");
+      bell.innerHTML = added ? ICONS.check : ICONS.calPlus;
+      top.appendChild(bell);
+      pill.appendChild(top);
+
+      pill.appendChild(el("span", "date-pill-val", d.val));
+
+      var badge = el("span", "date-badge", formatCountdown(d.iso, !!d.live));
+      badge.id = "cd-badge-" + i;
+      pill.appendChild(badge);
+
+      pill.onclick = function() { openReminder(i); };
+      strip.appendChild(pill);
+    });
+
+    var hint = el("div", "dates-hint");
+    hint.appendChild(el("span", null, u.remHint));
+    var allBtn = el("button", "link-btn", u.remAll);
+    allBtn.type = "button";
+    allBtn.onclick = addAllReminders;
+    hint.appendChild(allBtn);
+    strip.appendChild(hint);
+  }
+
+  function procBadgeText() {
+    return (S.done.cerfa || S.done.online || S.done.checked) ? "✓" : "";
+  }
+
+  function renderTabs() {
+    var u = UI[L];
+    var nav = document.getElementById("tabs");
+    nav.innerHTML = "";
+
+    var slider = el("div", "tab-slider");
+    slider.id = "tab-slider";
+    slider.style.transform = "translateX(calc(" + (tab * 100) + "% + " + (tab * 6) + "px))";
+    nav.appendChild(slider);
+
+    var emojis = ["🗳️", "🎮", "👀"];
+    var counts = [procBadgeText(), "2", String(C.length)];
+
+    u.tabs.forEach(function(label, idx) {
+      var btn = el("button", idx === tab ? "on" : "");
+      btn.type = "button";
+      btn.id = "tab-" + idx;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === tab));
+      btn.setAttribute("aria-controls", "t" + idx);
+      btn.appendChild(el("span", "tab-emoji", emojis[idx]));
+      btn.appendChild(el("span", "tab-label", label));
+      var cnt = el("span", "tab-count", counts[idx]);
+      if (!counts[idx]) cnt.hidden = true;
+      btn.appendChild(cnt);
+      btn.onclick = function() {
+        if (tab === idx) return;
+        tab = idx;
+        updateTabSlider();
+        syncPanels(true);
+      };
+      nav.appendChild(btn);
+    });
+    syncPanels(false);
+  }
+
+  function updateTabSlider() {
+    var nav = document.getElementById("tabs");
+    var slider = document.getElementById("tab-slider");
+    if (slider) {
+      slider.style.transform = "translateX(calc(" + (tab * 100) + "% + " + (tab * 6) + "px))";
+    }
+    var btns = nav.querySelectorAll("button");
+    Array.prototype.forEach.call(btns, function(b, i) {
+      b.classList.toggle("on", i === tab);
+      b.setAttribute("aria-selected", String(i === tab));
+    });
+    var c0 = nav.querySelector("#tab-0 .tab-count");
+    if (c0) {
+      var txt = procBadgeText();
+      c0.textContent = txt;
+      c0.hidden = !txt;
+    }
+  }
+
+  function syncPanels(animate) {
+    for (var j = 0; j < 3; j++) {
+      var p = document.getElementById("t" + j);
+      p.hidden = (j !== tab);
+      if (animate && j === tab) {
+        p.classList.remove("panel-anim");
+        void p.offsetWidth;
+        p.classList.add("panel-anim");
+      }
+    }
+  }
+
+  function renderBadgesCard() {
+    var u = UI[L];
+    var card = el("div", "card");
+    var head = el("div", "card-head");
+    head.appendChild(el("h2", null, u.bd));
+    card.appendChild(head);
+
+    var wrap = el("div", "badges");
+    var list = [
+      ["🔍", L === "fr" ? "Situation vérifiée" : "Checked status", !!S.done.checked],
+      ["📄", L === "fr" ? "Prêt·e à s’inscrire" : "Ready to register", !!(S.done.cerfa || S.done.online)],
+      ["🧠", L === "fr" ? "Sans faute" : "Perfect quiz", !!S.done.perfect],
+      ["🕵️", L === "fr" ? "Je les connais tous" : "Knows everyone", !!S.done.who]
+    ];
+    list.forEach(function(item) {
+      var b = el("div", "badge" + (item[2] ? " on" : ""));
+      b.appendChild(el("span", "badge-icon", item[0]));
+      b.appendChild(el("span", null, item[1]));
+      wrap.appendChild(b);
+    });
+    card.appendChild(wrap);
+    return card;
+  }
+
+  /* ---------- Cerfa 12669*02 PDF Filling & Download ---------- */
+  function cleanWinAnsi(str) {
+    return String(str || "")
+      .replace(/[’‘]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/[–—]/g, "-")
+      .replace(/œ/g, "oe")
+      .replace(/Œ/g, "OE")
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, "")
+      .trim();
+  }
+
+  function setPdfText(form, font, fieldName, value, uppercase) {
+    var txt = cleanWinAnsi(value);
+    if (!txt) return;
+    if (uppercase) txt = txt.toUpperCase();
+    var f = form.getTextField(fieldName);
+    var maxLen = f.getMaxLength();
+    if (maxLen && txt.length > maxLen) txt = txt.slice(0, maxLen);
+    f.setText(txt);
+    f.updateAppearances(font);
+  }
+
+  function triggerPdfDownload(bytes, filename) {
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 2000);
+  }
+
+  async function buildCerfa12669(d) {
+    if (!window.PDFLib) throw new Error("PDFLib missing");
+    var resp = await fetch("cerfa_12669_02.pdf");
+    if (!resp.ok) throw new Error("PDF template missing");
+    var buf = await resp.arrayBuffer();
+    var doc = await window.PDFLib.PDFDocument.load(buf);
+    var form = doc.getForm();
+    var font = await doc.embedFont(window.PDFLib.StandardFonts.Helvetica);
+    var P = "topmostSubform[0].Page1[0].";
+
+    // 1. État civil
+    setPdfText(form, font, P + "infosPerso-identite-info-nomNaissance[0]", d.nomNaissance, true);
+    setPdfText(form, font, P + "infosPerso-identite-info-nomUsage[0]", d.nomUsage, true);
+    setPdfText(form, font, P + "infosPerso-identite-info-prenoms-concat[0]", d.prenoms, true);
+    if (d.sexe === "H" || d.sexe === "F") {
+      form.getRadioGroup(P + "infosPerso-identite-info-sexe[0]").select(d.sexe);
+    }
+    var dd = String(d.jour || "").replace(/\D/g, "").slice(0, 2);
+    if (dd.length === 1) dd = "0" + dd;
+    var mm = String(d.mois || "").replace(/\D/g, "").slice(0, 2);
+    if (mm.length === 1) mm = "0" + mm;
+    var yyyy = String(d.annee || "").replace(/\D/g, "").slice(0, 4);
+    setPdfText(form, font, P + "infosPerso-identite-info-dateNaissanceTriple-jourNaissance[0]", dd, false);
+    setPdfText(form, font, P + "infosPerso-identite-info-dateNaissanceTriple-moisNaissance[0]", mm, false);
+    setPdfText(form, font, P + "infosPerso-identite-info-dateNaissanceTriple-anneeNaissance[0]", yyyy, false);
+    setPdfText(form, font, P + "infosPerso-identite-info-communeNaissance[0]", d.communeNaissance, true);
+    setPdfText(form, font, P + "infosPerso-identite-codeDepartementNaissance[0]", d.depNaissance, true);
+    setPdfText(form, font, P + "infosPerso-identite-info-paysNaissance[0]", d.paysNaissance, true);
+
+    // Commune d'inscription
+    setPdfText(form, font, P + "maSituation-communeInscription-info-nomCommune[0]", d.communeInscription, true);
+    setPdfText(form, font, P + "maSituation-communeInscription-calcule-codeDepartement[0]", d.depInscription, true);
+
+    // 2. Situation du demandeur
+    var cbs = {
+      premiere: form.getCheckBox(P + "maSituation-motifInscription[0]"),
+      meme:     form.getCheckBox(P + "maSituation-motifPrecision-meme[0]"),
+      nouvelle: form.getCheckBox(P + "maSituation-motifPrecision-nouvelle[0]"),
+      autre:    form.getCheckBox(P + "ckb_choix3[0]")
+    };
+    Object.keys(cbs).forEach(function(k) {
+      if (d.motif === k) cbs[k].check();
+      else cbs[k].uncheck();
+    });
+    if (d.motif === "nouvelle") {
+      setPdfText(form, font, P + "maSituation-commune-consulat[0]", d.precedentLieu, true);
+    }
+    if (d.motif === "autre") {
+      setPdfText(form, font, P + "txt_motif_choix3[0]", d.autreMotif, true);
+    }
+
+    // 3. Adresse domicile
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-NumDom[0]", d.numDom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-extensionDom[0]", d.extDom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-LibVoie[0]", d.voieDom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-Complement1[0]", d.comp1Dom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-Complement2[0]", d.comp2Dom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-LieuDit[0]", d.lieuDitDom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-CodePostal[0]", d.cpDom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-Commune[0]", d.communeDom, true);
+    setPdfText(form, font, P + "infosPerso-adresseDomicile-Pays[0]", d.paysDom, true);
+
+    // Contact
+    var tel = String(d.tel || "").replace(/\D/g, "").slice(0, 10);
+    setPdfText(form, font, P + "infosPerso-contact-tel-total[0]", tel, false);
+    var em = cleanWinAnsi(d.email);
+    if (em && em.indexOf("@") > 0) {
+      var parts = em.split("@");
+      setPdfText(form, font, P + "infosPerso-contactPerso-info-mail1[0]", parts[0], false);
+      setPdfText(form, font, P + "infosPerso-contactPerso-info-mail2[0]", parts.slice(1).join("@"), false);
+    }
+
+    // Adresse de contact si différente
+    if (d.hasContactAddr) {
+      setPdfText(form, font, P + "infosPerso-adresseContact-NumCon[0]", d.numCon, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-extensionCon[0]", d.extCon, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-LibVoie[0]", d.voieCon, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-Complement1[0]", d.comp1Con, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-Complement2[0]", d.comp2Con, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-LieuDit[0]", d.lieuDitCon, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-CodePostal[0]", d.cpCon, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-Commune[0]", d.communeCon, true);
+      setPdfText(form, font, P + "infosPerso-adresseContact-Pays[0]", d.paysCon, true);
+    }
+
+    form.updateFieldAppearances(font);
+    return await doc.save();
+  }
+
+  function makeChoiceCard(selected, title, badgeTxt, subTxt, onClick) {
+    var btn = el("button", "choice-card" + (selected ? " on" : ""));
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(!!selected));
+    btn.appendChild(el("span", "choice-dot"));
+    var body = el("span", "choice-body");
+    var row = el("span", "choice-title-row");
+    row.appendChild(el("span", "choice-title", title));
+    if (badgeTxt) row.appendChild(el("span", "fast-pill", badgeTxt));
+    body.appendChild(row);
+    if (subTxt) body.appendChild(el("span", "choice-sub", subTxt));
+    btn.appendChild(body);
+    btn.onclick = onClick;
+    return btn;
+  }
+
+  function makeField(opts) {
+    var f = el("div", "field" + (opts.full ? " full" : ""));
+    var lbl = el("label");
+    lbl.htmlFor = "cf-" + opts.key;
+    lbl.appendChild(document.createTextNode(opts.label));
+    if (opts.req) lbl.appendChild(el("span", "req", "*"));
+    f.appendChild(lbl);
+
+    var inp = el("input");
+    inp.id = "cf-" + opts.key;
+    inp.type = opts.type || "text";
+    if (opts.max) inp.maxLength = opts.max;
+    if (opts.ph) inp.placeholder = opts.ph;
+    if (opts.ac) inp.autocomplete = opts.ac;
+    inp.value = cerfa[opts.key] || "";
+    inp.oninput = function() { cerfa[opts.key] = inp.value; };
+    f.appendChild(inp);
+    if (opts.hint) f.appendChild(el("div", "field-hint", opts.hint));
+    return f;
+  }
+
+  function validateStep(stepIdx) {
+    var u = UI[L];
+    if (stepIdx === 0) {
+      if (!cerfa.sexe || !cerfa.nomNaissance.trim() || !cerfa.prenoms.trim() ||
+          !cerfa.communeNaissance.trim() || !cerfa.depNaissance.trim() || !cerfa.paysNaissance.trim()) {
+        return u.wizErrReq;
+      }
+      var d = +cerfa.jour, m = +cerfa.mois, y = +cerfa.annee;
+      if (!d || d < 1 || d > 31 || !m || m < 1 || m > 12 || !y || y < 1900 || y > 2012) {
+        return u.wizErrDate;
+      }
+    } else if (stepIdx === 1) {
+      if (!cerfa.communeInscription.trim() || !cerfa.depInscription.trim() || !cerfa.motif) {
+        return u.wizErrReq;
+      }
+      if (cerfa.motif === "autre" && !cerfa.autreMotif.trim()) {
+        return u.wizErrReq;
+      }
+    } else if (stepIdx === 2) {
+      if (!cerfa.voieDom.trim() || !cerfa.cpDom.trim() || !cerfa.communeDom.trim() || !cerfa.paysDom.trim()) {
+        return u.wizErrReq;
+      }
+    }
+    return "";
+  }
+
+  function renderDocCheckerCard() {
+    var u = UI[L];
+    var card = el("div", "flow-action-box");
+    card.id = "doc-checker-card";
+
+    var head = el("div", "card-head");
+    var tWrap = el("div");
+    tWrap.appendChild(el("h3", null, u.docTitle));
+    tWrap.appendChild(el("p", "card-sub", u.docSub));
+    head.appendChild(tWrap);
+    card.appendChild(head);
+
+    var mPills = el("div", "mode-pills");
+    [
+      ["doc", u.docModeDoc],
+      ["sit", u.docModeSit]
+    ].forEach(function(pair) {
+      var b = el("button", docState.mode === pair[0] ? "on" : "", pair[1]);
+      b.type = "button";
+      b.onclick = function() {
+        docState.mode = pair[0];
+        renderProcedure();
+      };
+      mPills.appendChild(b);
+    });
+    card.appendChild(mPills);
+
+    var bodyWrap = el("div");
+    card.appendChild(bodyWrap);
+
+    function renderDocBody() {
+      bodyWrap.innerHTML = "";
+      if (docState.mode === "doc") {
+        var sWrap = el("div", "search-wrap");
+        sWrap.innerHTML = ICONS.search;
+        var sInp = el("input", "search-input");
+        sInp.type = "search";
+        sInp.placeholder = u.docSearchPh;
+        sInp.value = docState.query;
+        sInp.setAttribute("aria-label", u.docSearchPh);
+        sWrap.appendChild(sInp);
+        bodyWrap.appendChild(sWrap);
+
+        var chipsWrap = el("div", "doc-chips");
+        var verdictHost = el("div");
+
+        function fillChipsAndVerdict() {
+          chipsWrap.innerHTML = "";
+          verdictHost.innerHTML = "";
+          var q = normStr(docState.query.trim());
+          var matches = DOCS_LIST.filter(function(item) {
+            if (!q) return true;
+            var hay = normStr(item.chip[L] + " " + item.title[L] + " " + item.desc[L] + " " + item.kw);
+            return hay.indexOf(q) >= 0;
+          });
+
+          if (!matches.length) {
+            chipsWrap.appendChild(el("div", "mute", u.docNoMatch));
+            return;
+          }
+
+          var activeDoc = null;
+          matches.forEach(function(item) {
+            if (item.id === docState.selectedId) activeDoc = item;
+          });
+          if (!activeDoc) activeDoc = matches[0];
+
+          matches.forEach(function(item) {
+            var ch = el("button", "doc-chip" + (activeDoc.id === item.id ? " on" : ""), item.chip[L]);
+            ch.type = "button";
+            ch.onclick = function() {
+              docState.selectedId = item.id;
+              docState.recent = true;
+              docState.ownName = true;
+              fillChipsAndVerdict();
+            };
+            chipsWrap.appendChild(ch);
+          });
+
+          // Evaluate effective verdict (with 3-month & own-name checks when applicable)
+          var effStatus = activeDoc.status;
+          var effTitle = activeDoc.title[L];
+          var effDesc = activeDoc.desc[L];
+
+          if (activeDoc.sanity === true && !docState.recent) {
+            effStatus = "bad";
+            effTitle = u.docBadAgeTitle;
+            effDesc = u.docBadAgeDesc;
+          } else if (activeDoc.sanity && !docState.ownName) {
+            effStatus = "warn";
+            effTitle = u.docBadNameTitle;
+            effDesc = u.docBadNameDesc;
+          }
+
+          var vBox = el("div", "verdict-box " + effStatus);
+          vBox.appendChild(el("div", "verdict-badge", u.docStatusLabels[effStatus]));
+          vBox.appendChild(el("h3", "verdict-title", effTitle));
+          vBox.appendChild(el("p", "verdict-desc", effDesc));
+
+          if (activeDoc.sanity) {
+            var sBox = el("div", "sanity-box");
+            if (activeDoc.sanity === true) {
+              var q1 = el("div", "sanity-q");
+              q1.appendChild(el("span", null, u.docRecentQ));
+              var r1 = el("div", "yn-row");
+              var y1 = el("button", "yn-btn" + (docState.recent ? " yes" : ""), u.docYes);
+              y1.type = "button";
+              y1.onclick = function() { docState.recent = true; fillChipsAndVerdict(); };
+              var n1 = el("button", "yn-btn" + (!docState.recent ? " no" : ""), u.docNo);
+              n1.type = "button";
+              n1.onclick = function() { docState.recent = false; fillChipsAndVerdict(); };
+              r1.appendChild(y1);
+              r1.appendChild(n1);
+              q1.appendChild(r1);
+              sBox.appendChild(q1);
+            }
+
+            var q2 = el("div", "sanity-q");
+            q2.appendChild(el("span", null, u.docNameQ));
+            var r2 = el("div", "yn-row");
+            var y2 = el("button", "yn-btn" + (docState.ownName ? " yes" : ""), u.docYes);
+            y2.type = "button";
+            y2.onclick = function() { docState.ownName = true; fillChipsAndVerdict(); };
+            var n2 = el("button", "yn-btn" + (!docState.ownName ? " no" : ""), u.docNo);
+            n2.type = "button";
+            n2.onclick = function() { docState.ownName = false; fillChipsAndVerdict(); };
+            r2.appendChild(y2);
+            r2.appendChild(n2);
+            q2.appendChild(r2);
+            sBox.appendChild(q2);
+            vBox.appendChild(sBox);
+          }
+
+          if (activeDoc.jumpSit && (activeDoc.status !== "ok" || !docState.ownName)) {
+            var jBtn = el("button", "link-btn", !docState.ownName ? u.docJumpHosted : u.docJumpSit);
+            jBtn.type = "button";
+            jBtn.style.marginTop = "10px";
+            jBtn.onclick = function() {
+              docState.mode = "sit";
+              docState.sitId = !docState.ownName ? "parent_u26" : activeDoc.jumpSit;
+              renderProcedure();
+            };
+            vBox.appendChild(jBtn);
+          }
+
+          verdictHost.appendChild(vBox);
+        }
+
+        sInp.oninput = function() {
+          docState.query = sInp.value;
+          fillChipsAndVerdict();
+        };
+
+        bodyWrap.appendChild(chipsWrap);
+        bodyWrap.appendChild(verdictHost);
+        fillChipsAndVerdict();
+      } else {
+        var f = el("div", "field");
+        var lbl = el("label", null, u.docSitPrompt);
+        lbl.htmlFor = "doc-sit-sel";
+        f.appendChild(lbl);
+
+        var sel = el("select", "sit-select");
+        sel.id = "doc-sit-sel";
+        DOC_SITUATIONS.forEach(function(sit) {
+          var opt = el("option", null, sit.label[L]);
+          opt.value = sit.id;
+          if (sit.id === docState.sitId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        f.appendChild(sel);
+        bodyWrap.appendChild(f);
+
+        var sitOut = el("div");
+        bodyWrap.appendChild(sitOut);
+
+        function fillSituation() {
+          sitOut.innerHTML = "";
+          var cur = DOC_SITUATIONS[0];
+          DOC_SITUATIONS.forEach(function(sit) {
+            if (sit.id === docState.sitId) cur = sit;
+          });
+          var vBox = el("div", "verdict-box ok");
+          vBox.appendChild(el("h3", "verdict-title", cur.label[L]));
+          var list = el("ul", "req-docs");
+          cur.docs[L].forEach(function(line) {
+            var trimmed = line.trim();
+            if (trimmed.slice(-1) === ":") {
+              if (list.childNodes.length) {
+                vBox.appendChild(list);
+                list = el("ul", "req-docs");
+              }
+              var p = el("p", "verdict-desc", trimmed);
+              p.style.marginTop = "8px";
+              p.style.fontWeight = "600";
+              vBox.appendChild(p);
+            } else {
+              list.appendChild(el("li", null, trimmed.replace(/^[•\s]+/, "")));
+            }
+          });
+          if (list.childNodes.length) vBox.appendChild(list);
+          if (cur.note) {
+            vBox.appendChild(el("div", "doc-note", cur.note[L]));
+          }
+          sitOut.appendChild(vBox);
+        }
+
+        sel.onchange = function() {
+          docState.sitId = sel.value;
+          fillSituation();
+        };
+        fillSituation();
+      }
+    }
+
+    renderDocBody();
+
+    var src = el("div", "doc-source");
+    src.appendChild(el("span", null, u.docSourceTxt));
+    var sLink = el("a", null, u.docSourceLink);
+    sLink.href = "https://www.service-public.gouv.fr/particuliers/vosdroits/F1965/personnalisation/resultat?lang=&quest=";
+    sLink.target = "_blank";
+    sLink.rel = "noopener noreferrer";
+    src.appendChild(sLink);
+    card.appendChild(src);
+    return card;
+  }
+
+  function renderProcedure() {
+    var u = UI[L];
+    var box = document.getElementById("t0");
+    box.innerHTML = "";
+
+    /* 1. Guided "Quelle est ta situation ?" card */
+    var flow = el("div", "flow-box");
+    var fHead = el("div", "flow-head");
+    var icoSpan = el("span");
+    icoSpan.innerHTML = ICONS.userSearch;
+    fHead.appendChild(icoSpan);
+    fHead.appendChild(el("h2", null, u.flowTitle));
+    flow.appendChild(fHead);
+
+    flow.appendChild(el("div", "flow-lead", u.flowLead));
+
+    var grid1 = el("div", "choice-grid");
+    grid1.appendChild(makeChoiceCard(
+      flowState.intent === "check",
+      u.optCheckTitle,
+      null,
+      u.optCheckSub,
+      function() {
+        flowState.intent = "check";
+        flowState.err = "";
+        renderProcedure();
+      }
+    ));
+    grid1.appendChild(makeChoiceCard(
+      flowState.intent === "signup",
+      u.optSignupTitle,
+      null,
+      u.optSignupSub,
+      function() {
+        flowState.intent = "signup";
+        flowState.err = "";
+        renderProcedure();
+      }
+    ));
+    flow.appendChild(grid1);
+
+    /* Option 1 -> Take user to situation.elections.interieur.gouv.fr */
+    if (flowState.intent === "check") {
+      var checkBox = el("div", "flow-action-box");
+      checkBox.appendChild(el("h3", null, u.checkBoxTitle));
+      checkBox.appendChild(el("p", null, u.checkBoxText));
+
+      var cRow = el("div", "flow-cta-row left");
+      var goCheck = el("a", "btn btn-primary btn-lg", u.checkBtn);
+      goCheck.href = "https://situation.elections.interieur.gouv.fr/authentification/creation-de-compte";
+      goCheck.target = "_blank";
+      goCheck.rel = "noopener noreferrer";
+      goCheck.onclick = function() {
+        if (!S.done.checked) {
+          S.done.checked = 1;
+          addXP(20, u.checkToast);
+          updateTabSlider();
+          renderProcedure();
+        }
+      };
+      cRow.appendChild(goCheck);
+
+      var switchBtn = el("button", "link-btn", u.checkSwitch);
+      switchBtn.type = "button";
+      switchBtn.onclick = function() {
+        flowState.intent = "signup";
+        renderProcedure();
+      };
+      cRow.appendChild(switchBtn);
+      checkBox.appendChild(cRow);
+      flow.appendChild(checkBox);
+    }
+
+    /* Option 2 -> Choose City Hall (faster, Cerfa 12669) vs Online */
+    if (flowState.intent === "signup") {
+      var subBox = el("div", "flow-action-box");
+      subBox.appendChild(el("h3", null, u.signupHowTitle));
+      subBox.appendChild(el("p", null, u.signupHowLead));
+
+      var grid2 = el("div", "choice-grid");
+      grid2.appendChild(makeChoiceCard(
+        flowState.method === "paper",
+        u.optPaperTitle,
+        u.optPaperBadge,
+        u.optPaperSub,
+        function() {
+          flowState.method = "paper";
+          flowState.err = "";
+          renderProcedure();
+        }
+      ));
+      grid2.appendChild(makeChoiceCard(
+        flowState.method === "online",
+        u.optOnlineTitle,
+        null,
+        u.optOnlineSub,
+        function() {
+          flowState.method = "online";
+          flowState.err = "";
+          renderProcedure();
+        }
+      ));
+      subBox.appendChild(grid2);
+
+      /* Online registration -> inscription.elections.interieur.gouv.fr/demarche + tell them to create a new account */
+      if (flowState.method === "online") {
+        var callout = el("div", "info-callout", u.onlineTip);
+        subBox.appendChild(callout);
+        subBox.appendChild(el("p", null, u.onlineDocs));
+        var oRow = el("div", "flow-cta-row left");
+        var goOnline = el("a", "btn btn-primary btn-lg", u.onlineBtn);
+        goOnline.href = "https://inscription.elections.interieur.gouv.fr/demarche";
+        goOnline.target = "_blank";
+        goOnline.rel = "noopener noreferrer";
+        goOnline.onclick = function() {
+          if (!S.done.online) {
+            S.done.online = 1;
+            addXP(20, u.onlineToast);
+            updateTabSlider();
+            renderProcedure();
+          }
+        };
+        oRow.appendChild(goOnline);
+        subBox.appendChild(oRow);
+      }
+
+      flow.appendChild(subBox);
+
+      /* Cerfa 12669 Interactive Questionnaire (when signup -> paper is chosen) */
+      if (flowState.method === "paper") {
+        var wCard = el("div", "flow-action-box wizard-card");
+        var wHead = el("div", "card-head");
+        var wTitle = el("div");
+        wTitle.appendChild(el("h3", null, u.wizTitle));
+        wTitle.appendChild(el("p", "card-sub", u.wizSub));
+        wHead.appendChild(wTitle);
+        wHead.appendChild(el("span", "mute", (flowState.step + 1) + " / 4"));
+        wCard.appendChild(wHead);
+
+        var pills = el("div", "step-pills");
+        u.wizSteps.forEach(function(lbl, idx) {
+          var cls = "step-pill" + (idx === flowState.step ? " active" : (idx < flowState.step || flowState.generated ? " done" : ""));
+          var sp = el("button", cls, lbl);
+          sp.type = "button";
+          sp.onclick = function() {
+            if (idx < flowState.step || flowState.generated) {
+              flowState.step = idx;
+              flowState.err = "";
+              if (idx === 2 && !cerfa.communeDom && cerfa.communeInscription) cerfa.communeDom = cerfa.communeInscription;
+              renderProcedure();
+            }
+          };
+          pills.appendChild(sp);
+        });
+        wCard.appendChild(pills);
+
+        if (flowState.generated) {
+          var doneBox = el("div", "cerfa-done");
+          doneBox.appendChild(el("h3", null, u.cerfaDoneTitle));
+          doneBox.appendChild(el("p", null, u.cerfaDoneSub));
+          var ul = el("ul", "cerfa-docs");
+          u.cerfaDocs.forEach(function(item) { ul.appendChild(el("li", null, item)); });
+          doneBox.appendChild(ul);
+          var dRow = el("div", "flow-cta-row left");
+          var reBtn = el("button", "btn btn-primary", u.cerfaRedownload);
+          reBtn.type = "button";
+          reBtn.onclick = function() {
+            if (flowState.pdfBytes) triggerPdfDownload(flowState.pdfBytes, flowState.pdfName);
+          };
+          var edBtn = el("button", "btn btn-secondary", u.cerfaEdit);
+          edBtn.type = "button";
+          edBtn.onclick = function() {
+            flowState.generated = false;
+            renderProcedure();
+          };
+          dRow.appendChild(reBtn);
+          dRow.appendChild(edBtn);
+          var chkDocBtn = el("button", "link-btn", u.cerfaCheckDoc);
+          chkDocBtn.type = "button";
+          chkDocBtn.onclick = function() {
+            var elDoc = document.getElementById("doc-checker-card");
+            if (elDoc) elDoc.scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+          dRow.appendChild(chkDocBtn);
+          doneBox.appendChild(dRow);
+          wCard.appendChild(doneBox);
+        } else {
+          var formWrap = el("div", "form-grid");
+          if (flowState.step === 0) {
+            var sx = el("div", "field full");
+            var sLbl = el("div", "field-label");
+            sLbl.appendChild(document.createTextNode(L === "fr" ? "Sexe (état civil)" : "Sex (civil status)"));
+            sLbl.appendChild(el("span", "req", "*"));
+            sx.appendChild(sLbl);
+            var sr = el("div", "seg-row");
+            [["H", L === "fr" ? "M · Homme" : "M · Male"], ["F", L === "fr" ? "F · Femme" : "F · Female"]].forEach(function(pair) {
+              var sb = el("button", "seg-btn" + (cerfa.sexe === pair[0] ? " on" : ""), pair[1]);
+              sb.type = "button";
+              sb.onclick = function() { cerfa.sexe = pair[0]; renderProcedure(); };
+              sr.appendChild(sb);
+            });
+            sx.appendChild(sr);
+            formWrap.appendChild(sx);
+
+            formWrap.appendChild(makeField({ key: "nomNaissance", req: true, max: 42, ac: "family-name", label: L === "fr" ? "Nom de naissance" : "Birth surname", ph: "EX : DUPONT" }));
+            formWrap.appendChild(makeField({ key: "nomUsage", req: false, max: 38, label: L === "fr" ? "Nom d’usage (si différent)" : "Chosen / married name (optional)", ph: L === "fr" ? "Optionnel" : "Optional" }));
+            formWrap.appendChild(makeField({ key: "prenoms", req: true, full: true, max: 40, ac: "given-name", label: L === "fr" ? "Prénom(s)" : "First name(s)", ph: "EX : MARIE CLAIRE", hint: L === "fr" ? "Dans l’ordre de ta pièce d’identité" : "In the order shown on your ID" }));
+
+            var dob = el("div", "field");
+            var dLbl = el("div", "field-label");
+            dLbl.appendChild(document.createTextNode(L === "fr" ? "Date de naissance" : "Date of birth"));
+            dLbl.appendChild(el("span", "req", "*"));
+            dob.appendChild(dLbl);
+            var trip = el("div", "date-triplet");
+            [["jour", "JJ", 2], ["mois", "MM", 2], ["annee", "AAAA", 4]].forEach(function(p) {
+              var inp = el("input");
+              inp.type = "text";
+              inp.inputMode = "numeric";
+              inp.maxLength = p[2];
+              inp.placeholder = p[1];
+              inp.setAttribute("aria-label", p[1]);
+              inp.value = cerfa[p[0]] || "";
+              inp.oninput = function() { cerfa[p[0]] = inp.value; };
+              trip.appendChild(inp);
+            });
+            dob.appendChild(trip);
+            formWrap.appendChild(dob);
+
+            formWrap.appendChild(makeField({ key: "communeNaissance", req: true, max: 32, label: L === "fr" ? "Commune de naissance" : "City of birth", ph: "EX : LYON 3E", hint: L === "fr" ? "Précise l’arrondissement pour Paris, Lyon, Marseille" : "Include arrondissement for Paris, Lyon, Marseille" }));
+            formWrap.appendChild(makeField({ key: "depNaissance", req: true, max: 3, label: L === "fr" ? "Département de naissance" : "Birth department code", ph: "EX : 069", hint: L === "fr" ? "099 si tu es né·e à l’étranger" : "099 if born outside France" }));
+            formWrap.appendChild(makeField({ key: "paysNaissance", req: true, max: 32, label: L === "fr" ? "Pays de naissance" : "Country of birth", ph: "FRANCE" }));
+          } else if (flowState.step === 1) {
+            formWrap.appendChild(makeField({ key: "communeInscription", req: true, max: 36, label: L === "fr" ? "Commune où tu veux voter" : "Municipality where you want to vote", ph: "EX : PARIS 11E", hint: L === "fr" ? "Précise l’arrondissement pour Paris, Lyon, Marseille" : "Include arrondissement for Paris, Lyon, Marseille" }));
+            formWrap.appendChild(makeField({ key: "depInscription", req: true, max: 3, label: L === "fr" ? "Département ou collectivité" : "Department / territory code", ph: "EX : 075" }));
+
+            var mf = el("div", "field full");
+            var mLbl = el("div", "field-label");
+            mLbl.appendChild(document.createTextNode(L === "fr" ? "Pourquoi tu fais cette demande ?" : "Reason for this request"));
+            mLbl.appendChild(el("span", "req", "*"));
+            mf.appendChild(mLbl);
+            var mStack = el("div", "motif-stack");
+            var motifs = [
+              ["premiere", L === "fr" ? "Première inscription sur les listes" : "First-time voter registration"],
+              ["meme",     L === "fr" ? "Déménagement dans la même commune (ou nouvel arrondissement)" : "Moved within the same city (or new arrondissement)"],
+              ["nouvelle", L === "fr" ? "Arrivée d’une autre commune ou de l’étranger" : "Moved from another city or abroad"],
+              ["autre",    L === "fr" ? "Autre motif" : "Other reason"]
+            ];
+            motifs.forEach(function(mItem) {
+              var cardM = makeChoiceCard(cerfa.motif === mItem[0], mItem[1], null, null, function() {
+                cerfa.motif = mItem[0];
+                renderProcedure();
+              });
+              cardM.classList.add("motif-card");
+              mStack.appendChild(cardM);
+            });
+            mf.appendChild(mStack);
+            formWrap.appendChild(mf);
+
+            if (cerfa.motif === "nouvelle") {
+              formWrap.appendChild(makeField({ key: "precedentLieu", full: true, max: 80, label: L === "fr" ? "Précédent lieu d’inscription (optionnel)" : "Previous registration location (optional)", ph: L === "fr" ? "Commune + département ou consulat + pays" : "City + department or consulate + country" }));
+            }
+            if (cerfa.motif === "autre") {
+              formWrap.appendChild(makeField({ key: "autreMotif", req: true, full: true, max: 80, label: L === "fr" ? "Précise ton motif" : "Specify your reason" }));
+            }
+          } else if (flowState.step === 2) {
+            formWrap.appendChild(makeField({ key: "numDom", max: 4, label: L === "fr" ? "Numéro" : "Street number", ph: "EX : 12" }));
+            formWrap.appendChild(makeField({ key: "extDom", max: 3, label: L === "fr" ? "Extension (bis, ter…)" : "Suffix (bis, ter…)", ph: L === "fr" ? "Optionnel" : "Optional" }));
+            formWrap.appendChild(makeField({ key: "voieDom", req: true, full: true, max: 32, ac: "street-address", label: L === "fr" ? "Nom de la voie" : "Street name", ph: "EX : RUE DE LA REPUBLIQUE" }));
+            formWrap.appendChild(makeField({ key: "comp1Dom", max: 41, label: L === "fr" ? "Complément 1 (bâtiment, résidence…)" : "Address line 2 (building…)", ph: L === "fr" ? "Optionnel" : "Optional" }));
+            formWrap.appendChild(makeField({ key: "comp2Dom", max: 41, label: L === "fr" ? "Complément 2 (étage, chez…)" : "Address line 3 (apt, c/o…)", ph: L === "fr" ? "Optionnel" : "Optional" }));
+            formWrap.appendChild(makeField({ key: "lieuDitDom", full: true, max: 37, label: L === "fr" ? "Lieu-dit / Commune déléguée" : "Hamlet / locality", ph: L === "fr" ? "Optionnel" : "Optional" }));
+            formWrap.appendChild(makeField({ key: "cpDom", req: true, max: 6, ac: "postal-code", label: L === "fr" ? "Code postal" : "Postal code", ph: "EX : 75011" }));
+            formWrap.appendChild(makeField({ key: "communeDom", req: true, max: 32, ac: "address-level2", label: L === "fr" ? "Commune" : "City", ph: "EX : PARIS" }));
+            formWrap.appendChild(makeField({ key: "paysDom", req: true, full: true, max: 43, ac: "country-name", label: L === "fr" ? "Pays" : "Country", ph: "FRANCE" }));
+          } else {
+            formWrap.appendChild(makeField({ key: "tel", type: "tel", max: 14, ac: "tel", label: L === "fr" ? "Téléphone (recommandé)" : "Phone number (recommended)", ph: "0612345678", hint: L === "fr" ? "Pour que la mairie te prévienne si une pièce manque" : "So city hall can contact you if anything is missing" }));
+            formWrap.appendChild(makeField({ key: "email", type: "email", max: 70, ac: "email", label: L === "fr" ? "E-mail (recommandé)" : "Email (recommended)", ph: "prenom.nom@exemple.fr", hint: L === "fr" ? "Pour recevoir ton accusé de réception" : "To receive confirmation from city hall" }));
+
+            var tWrap = el("div", "field full");
+            var tLbl = el("label", "toggle-check");
+            var tCb = el("input");
+            tCb.type = "checkbox";
+            tCb.checked = !!cerfa.hasContactAddr;
+            tCb.onchange = function() { cerfa.hasContactAddr = tCb.checked; renderProcedure(); };
+            tLbl.appendChild(tCb);
+            tLbl.appendChild(document.createTextNode(L === "fr" ? "Mon adresse de courrier est différente de mon domicile" : "My mailing address is different from my home address"));
+            tWrap.appendChild(tLbl);
+            formWrap.appendChild(tWrap);
+
+            if (cerfa.hasContactAddr) {
+              formWrap.appendChild(makeField({ key: "numCon", max: 4, label: L === "fr" ? "Numéro (contact)" : "Number (mailing)", ph: "12" }));
+              formWrap.appendChild(makeField({ key: "extCon", max: 3, label: L === "fr" ? "Extension" : "Suffix" }));
+              formWrap.appendChild(makeField({ key: "voieCon", full: true, max: 32, label: L === "fr" ? "Voie (contact)" : "Street (mailing)" }));
+              formWrap.appendChild(makeField({ key: "comp1Con", max: 41, label: L === "fr" ? "Complément 1" : "Line 2" }));
+              formWrap.appendChild(makeField({ key: "comp2Con", max: 41, label: L === "fr" ? "Complément 2" : "Line 3" }));
+              formWrap.appendChild(makeField({ key: "cpCon", max: 6, label: L === "fr" ? "Code postal" : "Postal code" }));
+              formWrap.appendChild(makeField({ key: "communeCon", max: 32, label: L === "fr" ? "Commune" : "City" }));
+              formWrap.appendChild(makeField({ key: "paysCon", full: true, max: 43, label: L === "fr" ? "Pays" : "Country" }));
+            }
+          }
+          wCard.appendChild(formWrap);
+
+          if (flowState.err) {
+            wCard.appendChild(el("div", "err-banner", flowState.err));
+          }
+
+          var wNav = el("div", "wizard-nav");
+          if (flowState.step > 0) {
+            var prevB = el("button", "btn btn-secondary", u.wizPrev);
+            prevB.type = "button";
+            prevB.onclick = function() {
+              flowState.step--;
+              flowState.err = "";
+              renderProcedure();
+            };
+            wNav.appendChild(prevB);
+          } else {
+            wNav.appendChild(el("span"));
+          }
+
+          if (flowState.step < 3) {
+            var nextB = el("button", "btn btn-primary", u.wizNext);
+            nextB.type = "button";
+            nextB.onclick = function() {
+              var err = validateStep(flowState.step);
+              if (err) {
+                flowState.err = err;
+                renderProcedure();
+                return;
+              }
+              flowState.err = "";
+              flowState.step++;
+              if (flowState.step === 2 && !cerfa.communeDom && cerfa.communeInscription) {
+                cerfa.communeDom = cerfa.communeInscription;
+              }
+              renderProcedure();
+            };
+            wNav.appendChild(nextB);
+          } else {
+            var genB = el("button", "btn btn-primary btn-lg", flowState.busy ? u.wizBusy : u.wizGen);
+            genB.type = "button";
+            genB.disabled = !!flowState.busy;
+            genB.onclick = async function() {
+              flowState.busy = true;
+              flowState.err = "";
+              renderProcedure();
+              try {
+                var bytes = await buildCerfa12669(cerfa);
+                var safeLast = cleanWinAnsi(cerfa.nomNaissance).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                var fname = safeLast ? ("cerfa_12669_" + safeLast + ".pdf") : "cerfa_12669_rempli.pdf";
+                flowState.pdfBytes = bytes;
+                flowState.pdfName = fname;
+                flowState.generated = true;
+                flowState.busy = false;
+                triggerPdfDownload(bytes, fname);
+                if (!S.done.cerfa) {
+                  S.done.cerfa = 1;
+                  addXP(30, u.cerfaToast);
+                  burstConfetti();
+                } else {
+                  showToast(u.cerfaToast, "ok");
+                }
+                updateTabSlider();
+                renderProcedure();
+              } catch (e) {
+                flowState.busy = false;
+                flowState.err = u.wizErrPdf;
+                renderProcedure();
+              }
+            };
+            wNav.appendChild(genB);
+          }
+          wCard.appendChild(wNav);
+        }
+
+        flow.appendChild(wCard);
+      }
+
+      /* Justificatif de domicile checker inside "M’inscrire pour voter" box */
+      flow.appendChild(renderDocCheckerCard());
+    }
+
+    box.appendChild(flow);
+
+    /* Bottom 2-column grid: other helpful portals + badges */
+    var grid = el("div", "grid-2");
+
+    var lCard = el("div", "card");
+    var lHead = el("div", "card-head");
+    var lTitle = el("div");
+    lTitle.appendChild(el("h2", null, u.linksTitle));
+    lTitle.appendChild(el("p", "card-sub", u.linksSub));
+    lHead.appendChild(lTitle);
+    lCard.appendChild(lHead);
+
+    var lList = el("div", "links-list");
+    OFFICIAL_LINKS.forEach(function(item) {
+      var a = el("a", "ext-link");
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      var txt = el("div");
+      txt.appendChild(el("strong", null, item[L]));
+      txt.appendChild(el("small", null, item.host));
+      a.appendChild(txt);
+      var iconWrap = el("span");
+      iconWrap.innerHTML = ICONS.ext;
+      a.appendChild(iconWrap);
+      lList.appendChild(a);
+    });
+    lCard.appendChild(lList);
+
+    grid.appendChild(lCard);
+    grid.appendChild(renderBadgesCard());
+    box.appendChild(grid);
+  }
+
+  function buildWhoQuestions() {
+    var pool = C.filter(function(x) { return x[2] !== "e"; }).slice();
+    var parties = [];
+    C.forEach(function(x) { if (parties.indexOf(x[1]) < 0) parties.push(x[1]); });
+    pool.sort(function() { return Math.random() - 0.5; });
+    return pool.slice(0, 5).map(function(x) {
+      var opts = [x[1]];
+      parties.slice().sort(function() { return Math.random() - 0.5; }).forEach(function(p) {
+        if (opts.length < 3 && p !== x[1]) opts.push(p);
+      });
+      opts.sort(function() { return Math.random() - 0.5; });
+      return { q: x[0], o: opts, a: opts.indexOf(x[1]) };
+    });
+  }
+
+  function renderQuiz() {
+    var u = UI[L];
+    var box = document.getElementById("t1");
+    box.innerHTML = "";
+
+    var picker = el("div", "quiz-picker");
+
+    function makeModeCard(modeKey, tag, title, desc, btnClass, onStart) {
+      var m = el("div", "quiz-mode" + (activeQuizMode === modeKey ? " active" : ""));
+      var top = el("div");
+      top.appendChild(el("div", "quiz-mode-tag", tag));
+      top.appendChild(el("h2", null, title));
+      top.appendChild(el("p", null, desc));
+      m.appendChild(top);
+      var btn = el("button", "btn " + btnClass, u.start);
+      btn.type = "button";
+      btn.onclick = onStart;
+      m.appendChild(btn);
+      return m;
+    }
+
+    var stage = el("div");
+
+    function startCivic() {
+      activeQuizMode = "civic";
+      updateModeHighlights();
+      var qs = CIV.map(function(q) {
+        return { q: q[L], o: L === "en" ? q.oEn : q.o, a: q.a };
+      });
+      runQuiz(stage, u.quiz1, qs, startCivic, startWho, function(score) {
+        if (score === CIV.length) {
+          S.done.perfect = 1;
+          save();
+          renderProcedure();
+          burstConfetti();
+        }
+      });
+    }
+
+    function startWho() {
+      activeQuizMode = "who";
+      updateModeHighlights();
+      runQuiz(stage, u.quiz2, buildWhoQuestions(), startWho, startCivic, function(score) {
+        S.done.who = 1;
+        save();
+        renderProcedure();
+        if (score === 5) burstConfetti();
+      });
+    }
+
+    var card1 = makeModeCard("civic", "⚡ 5 questions", u.quiz1, u.quiz1Desc, "btn-primary", startCivic);
+    var card2 = makeModeCard("who",   "🕵️ 5 questions", u.quiz2, u.quiz2Desc, "btn-accent", startWho);
+
+    function updateModeHighlights() {
+      card1.classList.toggle("active", activeQuizMode === "civic");
+      card2.classList.toggle("active", activeQuizMode === "who");
+    }
+
+    picker.appendChild(card1);
+    picker.appendChild(card2);
+    box.appendChild(picker);
+    box.appendChild(stage);
+  }
+
+  function runQuiz(stage, title, qs, onReplay, onSwitch, onEnd) {
+    var u = UI[L], idx = 0, score = 0, streak = 0;
+    var letters = ["A", "B", "C", "D"];
+
+    function show() {
+      stage.innerHTML = "";
+      var card = el("div", "card quiz-stage-card");
+
+      if (idx >= qs.length) {
+        var res = el("div", "quiz-result");
+        res.appendChild(el("div", "mute", title + " · " + u.score));
+        res.appendChild(el("div", "result-score", score + " / " + qs.length));
+        var msg = score === qs.length ? u.scorePerfect : (score >= 3 ? u.scoreGood : u.scoreTry);
+        res.appendChild(el("p", "mute", msg));
+
+        var actions = el("div", "result-actions");
+        var bAgain = el("button", "btn btn-primary", u.again);
+        bAgain.type = "button";
+        bAgain.onclick = onReplay;
+        var bOther = el("button", "btn btn-secondary", u.switchQuiz);
+        bOther.type = "button";
+        bOther.onclick = onSwitch;
+        actions.appendChild(bAgain);
+        actions.appendChild(bOther);
+        res.appendChild(actions);
+
+        card.appendChild(res);
+        stage.appendChild(card);
+        onEnd(score);
+        return;
+      }
+
+      var q = qs[idx];
+      var head = el("div", "quiz-stage-head");
+      head.appendChild(el("span", null, title + " · " + u.questionOf.replace("{i}", idx + 1).replace("{n}", qs.length)));
+      if (streak >= 2) {
+        head.appendChild(el("span", "streak-pill", "🔥 " + u.streak.replace("{n}", streak)));
+      }
+      card.appendChild(head);
+
+      var prog = el("div", "quiz-prog");
+      var fill = el("i");
+      fill.style.width = Math.round(((idx + 1) / qs.length) * 100) + "%";
+      prog.appendChild(fill);
+      card.appendChild(prog);
+
+      card.appendChild(el("h3", "quiz-q", q.q));
+
+      var optsWrap = el("div", "opts");
+      var fbWrap = el("div");
+      fbWrap.setAttribute("aria-live", "polite");
+
+      q.o.forEach(function(choice, k) {
+        var b = el("button", "opt");
+        b.type = "button";
+        b.appendChild(el("span", "opt-key", letters[k] || String(k + 1)));
+        b.appendChild(el("span", null, choice));
+        b.onclick = function() {
+          var allBtns = optsWrap.querySelectorAll(".opt");
+          Array.prototype.forEach.call(allBtns, function(x) { x.disabled = true; });
+          var isRight = (k === q.a);
+          if (isRight) {
+            b.classList.add("good");
+            score++;
+            streak++;
+            addXP(10, "+10 XP 🦆");
+          } else {
+            b.classList.add("bad");
+            streak = 0;
+            allBtns[q.a].classList.add("good");
+          }
+
+          fbWrap.innerHTML = "";
+          var fb = el("div", "quiz-fb " + (isRight ? "ok" : "ko"));
+          fb.appendChild(el("span", null, isRight ? u.ok : (u.ko + q.o[q.a])));
+          var nextBtn = el("button", "btn btn-primary", idx + 1 < qs.length ? u.nextq : u.finish);
+          nextBtn.type = "button";
+          nextBtn.onclick = function() { idx++; show(); };
+          fb.appendChild(nextBtn);
+          fbWrap.appendChild(fb);
+          nextBtn.focus();
+        };
+        optsWrap.appendChild(b);
+      });
+
+      card.appendChild(optsWrap);
+      card.appendChild(fbWrap);
+      stage.appendChild(card);
+    }
+    show();
+  }
+
+  function getInitials(name) {
+    var parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function loadPortrait(slug, imgEl) {
+    if (!slug) return;
+    if (PORTRAIT_CACHE[slug]) {
+      if (PORTRAIT_CACHE[slug] !== "none") imgEl.src = PORTRAIT_CACHE[slug];
+      return;
+    }
+    var url = "https://fr.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(slug);
+    fetch(url)
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        var src = data && data.thumbnail && data.thumbnail.source;
+        PORTRAIT_CACHE[slug] = src || "none";
+        if (src) imgEl.src = src;
+      })
+      .catch(function() { PORTRAIT_CACHE[slug] = "none"; });
+  }
+
+  function makeAvatar(name, wikiSlug) {
+    var avatar = el("div", "cand-avatar");
+    avatar.appendChild(el("span", null, getInitials(name)));
+    var img = el("img");
+    img.alt = name;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.onload = function() { img.classList.add("loaded"); };
+    avatar.appendChild(img);
+    loadPortrait(wikiSlug, img);
+    return avatar;
+  }
+
+  function normStr(s) {
+    return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function findCandidate(name) {
+    for (var i = 0; i < C.length; i++) {
+      if (C[i][0] === name) return C[i];
+    }
+    return null;
+  }
+
+  function renderCandidates() {
+    var u = UI[L];
+    var box = document.getElementById("t2");
+    box.innerHTML = "";
+
+    var notice = el("div", "notice");
+    notice.appendChild(el("strong", null, u.cdTitle + " — "));
+    notice.appendChild(document.createTextNode(u.cd));
+    box.appendChild(notice);
+
+    var compareWrap = el("div");
+    box.appendChild(compareWrap);
+
+    function renderCompareBar() {
+      compareWrap.innerHTML = "";
+      if (!compareList.length) return;
+      var bar = el("div", "compare-bar");
+      var head = el("div", "compare-head");
+      head.appendChild(el("strong", null, u.cmpTitle));
+      var clr = el("button", "compare-clear", u.cmpClear);
+      clr.type = "button";
+      clr.onclick = function() {
+        compareList = [];
+        renderCompareBar();
+        renderCandList();
+      };
+      head.appendChild(clr);
+      bar.appendChild(head);
+
+      var grid = el("div", "compare-grid");
+      for (var i = 0; i < 2; i++) {
+        var name = compareList[i];
+        if (!name) {
+          grid.appendChild(el("div", "compare-col empty", u.cmpEmpty));
+          continue;
+        }
+        var rowData = findCandidate(name);
+        var prog = PROGRAMS[name];
+        var col = el("div", "compare-col");
+        var who = el("div", "compare-who");
+        who.appendChild(makeAvatar(name, prog.wiki));
+        var meta = el("div");
+        meta.appendChild(el("div", "cand-name", name));
+        if (rowData) meta.appendChild(el("div", "mute", rowData[1]));
+        who.appendChild(meta);
+        col.appendChild(who);
+
+        var ul = el("ul", "prog-list");
+        prog.points[L].forEach(function(pt) {
+          ul.appendChild(el("li", null, pt));
+        });
+        col.appendChild(ul);
+        grid.appendChild(col);
+      }
+      bar.appendChild(grid);
+      compareWrap.appendChild(bar);
+    }
+
+    var toolbar = el("div", "toolbar");
+    var searchWrap = el("div", "search-wrap");
+    searchWrap.innerHTML = ICONS.search;
+    var input = el("input", "search-input");
+    input.type = "search";
+    input.placeholder = u.searchPh;
+    input.value = candQuery;
+    input.setAttribute("aria-label", u.searchPh);
+    searchWrap.appendChild(input);
+    toolbar.appendChild(searchWrap);
+
+    var chips = el("div", "chips");
+    var filterKeys = ["all", "a", "b", "c", "d", "e"];
+    filterKeys.forEach(function(fk) {
+      var count = fk === "all" ? C.length : C.filter(function(x) { return x[2] === fk; }).length;
+      var lbl = fk === "all" ? u.allFilter : u.filterLabels[fk];
+      var chip = el("button", "chip" + (candFilter === fk ? " on" : ""), lbl + " (" + count + ")");
+      chip.type = "button";
+      chip.onclick = function() {
+        candFilter = fk;
+        renderCandList();
+        Array.prototype.forEach.call(chips.querySelectorAll(".chip"), function(cBtn, i) {
+          cBtn.classList.toggle("on", filterKeys[i] === candFilter);
+        });
+      };
+      chips.appendChild(chip);
+    });
+    toolbar.appendChild(chips);
+    box.appendChild(toolbar);
+
+    var resultsWrap = el("div");
+    box.appendChild(resultsWrap);
+
+    function renderCandList() {
+      resultsWrap.innerHTML = "";
+      var q = normStr(candQuery.trim());
+      var groups = candFilter === "all" ? ["a", "b", "c", "d", "e"] : [candFilter];
+      var totalShown = 0;
+
+      groups.forEach(function(g) {
+        var rows = C.filter(function(x) {
+          if (x[2] !== g) return false;
+          if (!q) return true;
+          var prog = PROGRAMS[x[0]];
+          var progText = prog ? (prog.tags[L].join(" ") + " " + prog.points[L].join(" ")) : "";
+          return normStr(x[0]).indexOf(q) >= 0 || normStr(x[1]).indexOf(q) >= 0 || normStr(progText).indexOf(q) >= 0;
+        }).sort(function(a, b) {
+          return a[0].split(" ").pop().localeCompare(b[0].split(" ").pop(), "fr");
+        });
+
+        var showOth = (g === "d") && (!q || normStr(OTH).indexOf(q) >= 0);
+        if (!rows.length && !showOth) return;
+        totalShown += rows.length + (showOth ? 1 : 0);
+
+        var card = el("div", "card");
+        var head = el("div", "group-title");
+        head.appendChild(el("span", null, G[L][g]));
+        head.appendChild(el("span", "group-count", String(rows.length)));
+        card.appendChild(head);
+
+        var list = el("div", "cand-list");
+        rows.forEach(function(x) {
+          var name = x[0];
+          var prog = PROGRAMS[name];
+          var row = el("div", "cand");
+          var top = el("div", "cand-top");
+
+          var idWrap = el("div", "cand-id");
+          if (prog) idWrap.appendChild(makeAvatar(name, prog.wiki));
+
+          var info = el("div", "cand-info");
+          info.appendChild(el("div", "cand-name", name));
+          if (x[3]) info.appendChild(el("div", "cand-note", x[3][L]));
+          if (prog) {
+            var tagsWrap = el("div", "cand-tags");
+            prog.tags[L].forEach(function(t) {
+              var tagBtn = el("button", "cand-tag", t);
+              tagBtn.type = "button";
+              tagBtn.onclick = function() {
+                candQuery = t;
+                input.value = t;
+                candFilter = "all";
+                Array.prototype.forEach.call(chips.querySelectorAll(".chip"), function(cBtn, i) {
+                  cBtn.classList.toggle("on", i === 0);
+                });
+                renderCandList();
+                input.focus();
+              };
+              tagsWrap.appendChild(tagBtn);
+            });
+            info.appendChild(tagsWrap);
+          }
+          idWrap.appendChild(info);
+          top.appendChild(idWrap);
+
+          var right = el("div", "cand-right");
+          right.appendChild(el("span", "cand-party", x[1]));
+
+          var collapse = null;
+          if (prog) {
+            var actions = el("div", "cand-actions");
+
+            var isPicked = compareList.indexOf(name) >= 0;
+            var cmpBtn = el("button", "cmp-btn" + (isPicked ? " picked" : ""), isPicked ? u.cmpPicked : u.cmpAdd);
+            cmpBtn.type = "button";
+            cmpBtn.onclick = function() {
+              var pos = compareList.indexOf(name);
+              if (pos >= 0) {
+                compareList.splice(pos, 1);
+              } else {
+                if (compareList.length >= 2) compareList.shift();
+                compareList.push(name);
+              }
+              renderCompareBar();
+              renderCandList();
+              if (compareList.length === 2) {
+                compareWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
+            };
+            actions.appendChild(cmpBtn);
+
+            var isOpen = !!openPrograms[name];
+            var toggle = el("button", "prog-toggle", isOpen ? u.progHide : u.progShow);
+            toggle.type = "button";
+            toggle.setAttribute("aria-expanded", String(isOpen));
+            actions.appendChild(toggle);
+            right.appendChild(actions);
+
+            collapse = el("div", "prog-collapse" + (isOpen ? " open" : ""));
+            var inner = el("div", "prog-inner");
+            var panel = el("div", "prog-panel");
+            panel.appendChild(el("div", "prog-title", u.progHeading));
+            var ul = el("ul", "prog-list");
+            prog.points[L].forEach(function(pt) {
+              ul.appendChild(el("li", null, pt));
+            });
+            panel.appendChild(ul);
+
+            var foot = el("div", "prog-foot");
+            foot.appendChild(el("span", null, u.progNote));
+            var wLink = el("a", null, u.wikiLink);
+            wLink.href = "https://fr.wikipedia.org/wiki/" + encodeURIComponent(prog.wiki);
+            wLink.target = "_blank";
+            wLink.rel = "noopener noreferrer";
+            foot.appendChild(wLink);
+            panel.appendChild(foot);
+            inner.appendChild(panel);
+            collapse.appendChild(inner);
+
+            toggle.onclick = function() {
+              openPrograms[name] = !openPrograms[name];
+              var nowOpen = !!openPrograms[name];
+              collapse.classList.toggle("open", nowOpen);
+              toggle.setAttribute("aria-expanded", String(nowOpen));
+              toggle.textContent = nowOpen ? u.progHide : u.progShow;
+            };
+          }
+
+          top.appendChild(right);
+          row.appendChild(top);
+          if (collapse) row.appendChild(collapse);
+          list.appendChild(row);
+        });
+        card.appendChild(list);
+
+        if (showOth) {
+          var oth = el("div", "oth-box");
+          oth.appendChild(el("strong", null, u.othTitle + " "));
+          oth.appendChild(document.createTextNode(OTH + "."));
+          card.appendChild(oth);
+        }
+        resultsWrap.appendChild(card);
+      });
+
+      if (!totalShown) {
+        var empty = el("div", "card empty-state", u.noMatch);
+        resultsWrap.appendChild(empty);
+      }
+    }
+
+    input.oninput = function() {
+      candQuery = input.value;
+      renderCandList();
+    };
+
+    renderCompareBar();
+    renderCandList();
+
+    var source = el("div", "source-bar");
+    source.appendChild(el("span", null, u.sourceLabel));
+    var link = el("a", null, "LCP — Présidentielle 2027 : candidats déclarés et potentiels ↗");
+    link.href = "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    source.appendChild(link);
+    box.appendChild(source);
+  }
+
+  function renderFooter() {
+    var u = UI[L];
+    document.getElementById("foot-text").textContent = u.src;
+    var fl = document.getElementById("foot-links");
+    fl.innerHTML = "";
+    var a1 = el("a", null, "service-public.gouv.fr");
+    a1.href = "https://www.service-public.gouv.fr";
+    a1.target = "_blank";
+    a1.rel = "noopener noreferrer";
+    var a2 = el("a", null, "info.gouv.fr");
+    a2.href = "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles";
+    a2.target = "_blank";
+    a2.rel = "noopener noreferrer";
+    fl.appendChild(a1);
+    fl.appendChild(document.createTextNode(" · "));
+    fl.appendChild(a2);
+  }
+
+  function renderAll() {
+    closeReminder(true);
+    document.documentElement.lang = L;
+    activeQuizMode = null;
+    renderHeader();
+    renderHero();
+    renderTabs();
+    renderProcedure();
+    renderQuiz();
+    renderCandidates();
+    renderFooter();
+  }
+
+  document.getElementById("btn-fr").onclick = function() {
+    if (L !== "fr") { L = "fr"; renderAll(); }
+  };
+  document.getElementById("btn-en").onclick = function() {
+    if (L !== "en") { L = "en"; renderAll(); }
+  };
+  var henTimer = null;
+  document.getElementById("brand-logo").onclick = function() {
+    var btn = this;
+    clearTimeout(henTimer);
+    if (btn.classList.contains("open")) {
+      btn.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    btn.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    showToast(UI[L].henToast, "ok");
+    henTimer = setTimeout(function() {
+      btn.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }, 2200);
+  };
+  document.getElementById("duck-btn").onclick = function() {
+    showToast(UI[L].quackToast, "ok");
+    burstConfetti();
+  };
+
+  window.addEventListener("scroll", function() {
+    document.getElementById("header-wrap").classList.toggle("scrolled", window.scrollY > 8);
+  }, { passive: true });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && modalState) closeReminder();
+  });
+
+  setInterval(updateCountdowns, 1000);
+  renderAll();
+})();
+</script>
+</body>
+</html>
